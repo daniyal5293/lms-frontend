@@ -93,7 +93,7 @@ export function LookupAdminPage({ kind, labels }: { kind: LookupKind; labels: La
             <p className="py-8 text-center text-sm theme-text-muted">No {labels.plural.toLowerCase()} yet.</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="min-w-full text-left text-sm theme-text">
+              <table className="record-table min-w-full text-left text-sm theme-text">
                 <thead className="border-b border-black/10">
                   <tr>
                     <th className="px-2.5 py-1.5 font-medium theme-text-muted">{labels.singular}</th>
@@ -105,12 +105,12 @@ export function LookupAdminPage({ kind, labels }: { kind: LookupKind; labels: La
                 <tbody>
                   {items.map((item) => (
                     <tr key={item.id} className="border-b border-black/5">
-                      <td className="px-2.5 py-1.5 font-medium">{item.name}</td>
-                      <td className="px-2.5 py-1.5 theme-text-soft">{item.studentCount}</td>
-                      <td className="px-2.5 py-1.5">
+                      <td data-label={labels.singular} className="px-2.5 py-1.5 font-medium">{item.name}</td>
+                      <td data-label="Students" className="px-2.5 py-1.5 theme-text-soft">{item.studentCount}</td>
+                      <td data-label="Status" className="px-2.5 py-1.5">
                         <Badge tone={item.isActive ? "success" : "warning"}>{item.isActive ? "Active" : "Inactive"}</Badge>
                       </td>
-                      <td className="px-2.5 py-1.5">
+                      <td data-label="Actions" className="px-2.5 py-1.5">
                         <div className="flex flex-wrap gap-3">
                           <button type="button" onClick={() => openForm(item)} className="theme-text-primary underline underline-offset-4">Edit</button>
                           <button type="button" onClick={() => void toggle(item)} className="text-amber-600 underline underline-offset-4">{item.isActive ? "Deactivate" : "Activate"}</button>

@@ -118,7 +118,7 @@ export default function DepartmentsPage() {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="min-w-full text-left text-sm theme-text">
+              <table className="record-table min-w-full text-left text-sm theme-text">
                 <thead className="border-b border-black/10">
                   <tr>
                     <th className="px-2.5 py-1.5 font-medium theme-text-muted">Department</th>
@@ -133,16 +133,16 @@ export default function DepartmentsPage() {
                     const inUse = department.teacherCount + department.studentCount > 0;
                     return (
                       <tr key={department.departmentId} className="border-b border-black/5 align-top">
-                        <td className="px-2.5 py-1.5">
+                        <td data-label="Department" className="px-2.5 py-1.5">
                           <div className="font-medium">{department.name}</div>
                           {department.description ? <div className="mt-0.5 max-w-md text-xs theme-text-muted">{department.description}</div> : null}
                         </td>
-                        <td className="px-2.5 py-1.5 theme-text-soft">{department.teacherCount}</td>
-                        <td className="px-2.5 py-1.5 theme-text-soft">{department.studentCount}</td>
-                        <td className="px-2.5 py-1.5">
+                        <td data-label="Teachers" className="px-2.5 py-1.5 theme-text-soft">{department.teacherCount}</td>
+                        <td data-label="Students" className="px-2.5 py-1.5 theme-text-soft">{department.studentCount}</td>
+                        <td data-label="Status" className="px-2.5 py-1.5">
                           <Badge tone={department.isActive ? "success" : "warning"}>{department.isActive ? "Active" : "Inactive"}</Badge>
                         </td>
-                        <td className="px-2.5 py-1.5">
+                        <td data-label="Actions" className="px-2.5 py-1.5">
                           <div className="flex flex-wrap gap-3">
                             <button type="button" onClick={() => openForm(department)} className="theme-text-primary underline underline-offset-4">Edit</button>
                             <button type="button" onClick={() => void toggleActive(department)} className="text-amber-800 underline underline-offset-4">

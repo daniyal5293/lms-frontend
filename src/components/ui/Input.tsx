@@ -16,7 +16,7 @@ export function Input({ label, error, className, ...props }: InputProps) {
         {...props}
         id={id}
         className={cn(
-          "w-full rounded-lg border border-black/10 theme-bg-input px-2.5 py-1.5 theme-text placeholder:theme-text-muted focus:theme-border-primary focus:outline-none disabled:cursor-not-allowed disabled:opacity-50",
+          "w-full rounded-md border border-[var(--border)] theme-bg-input px-2.5 py-1.5 theme-text placeholder:theme-text-muted focus:theme-border-primary focus:outline-none disabled:cursor-not-allowed disabled:opacity-50",
           error ? "border-red-500" : "",
           className,
         )}

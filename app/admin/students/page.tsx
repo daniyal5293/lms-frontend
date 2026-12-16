@@ -110,7 +110,7 @@ export default function StudentsPage() {
             <div className="py-8 text-center"><h3 className="text-lg font-semibold theme-text">No students found</h3><p className="mt-2 text-sm theme-text-muted">No student records match your search.</p></div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="min-w-full text-left text-sm theme-text">
+              <table className="record-table min-w-full text-left text-sm theme-text">
                 <thead className="border-b border-black/10">
                   <tr>
                     <th className="px-2.5 py-1.5 font-medium theme-text-muted">Code</th>
@@ -128,16 +128,16 @@ export default function StudentsPage() {
                     const active = isActive(student);
                     return (
                       <tr key={id || `${student.Email ?? student.email}-${studentName(student)}`} className="border-b border-black/5">
-                        <td className="px-2.5 py-1.5 font-mono text-sm">{student.StudentCode || "—"}</td>
-                        <td className="px-2.5 py-1.5">
+                        <td data-label="Code" className="px-2.5 py-1.5 font-mono text-sm">{student.StudentCode || "—"}</td>
+                        <td data-label="Student" className="px-2.5 py-1.5">
                           <div className="font-medium">{studentName(student)}</div>
                           <div className="text-xs theme-text-muted">{student.Email ?? student.email ?? ""}</div>
                         </td>
-                        <td className="px-2.5 py-1.5 whitespace-nowrap theme-text-soft">{student.PhoneNumber ?? student.phoneNumber ?? "Not provided"}</td>
-                        <td className="px-2.5 py-1.5 whitespace-nowrap theme-text-soft">{student.Cohort || "—"}</td>
-                        <td className="px-2.5 py-1.5"><Badge tone="info">{studentSectionLabel(student)}</Badge></td>
-                        <td className="px-2.5 py-1.5"><Badge tone={active ? "success" : "danger"}>{active ? "Active" : "Inactive"}</Badge></td>
-                        <td className="px-2.5 py-1.5">
+                        <td data-label="Phone" className="px-2.5 py-1.5 whitespace-nowrap theme-text-soft">{student.PhoneNumber ?? student.phoneNumber ?? "Not provided"}</td>
+                        <td data-label="Cohort" className="px-2.5 py-1.5 whitespace-nowrap theme-text-soft">{student.Cohort || "—"}</td>
+                        <td data-label="Section" className="px-2.5 py-1.5"><Badge tone="info">{studentSectionLabel(student)}</Badge></td>
+                        <td data-label="Status" className="px-2.5 py-1.5"><Badge tone={active ? "success" : "danger"}>{active ? "Active" : "Inactive"}</Badge></td>
+                        <td data-label="Actions" className="px-2.5 py-1.5">
                           <div className="flex flex-wrap gap-3">
                             <button type="button" className="theme-text-primary underline underline-offset-4" onClick={() => router.push(`/admin/students/${id}`)}>View</button>
                             <button type="button" className="theme-text-soft underline underline-offset-4" onClick={() => router.push(`/admin/students/${id}/edit`)}>Edit</button>

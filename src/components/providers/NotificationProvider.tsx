@@ -52,7 +52,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
         {items.map((item) => (
           <div
             key={item.id}
-            className="pointer-events-auto rounded-lg border border-black/10 theme-bg-input p-3 text-sm shadow-xl"
+            className="pointer-events-auto rounded-md border border-[var(--border)] bg-white p-3 text-sm"
           >
             <div className="mb-1 flex items-center justify-between gap-3">
               <span className="font-semibold theme-text">{item.title}</span>

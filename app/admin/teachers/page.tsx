@@ -172,7 +172,7 @@ export default function AdminTeachersPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full text-left text-sm theme-text">
+            <table className="record-table min-w-full text-left text-sm theme-text">
               <thead className="border-b border-black/10">
                 <tr>
                   <th className="px-2.5 py-1.5 font-medium theme-text-muted">Name</th>
@@ -190,14 +190,14 @@ export default function AdminTeachersPage() {
                   const sections = teacher.AssignedSections ?? teacher.assignedSections ?? [];
                   return (
                   <tr key={teacher.Id ?? teacher.id ?? teacher.teacher_id ?? `${teacher.Email}-${teacher.Fullname ?? teacher.FullName ?? teacher.fullname}`} className="border-b border-black/5">
-                    <td className="px-2.5 py-1.5">
+                    <td data-label="Name" className="px-2.5 py-1.5">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-medium">{teacherName(teacher)}</span>
                         {isHod(teacher) ? <Badge tone="primary">HOD</Badge> : null}
                       </div>
                     </td>
-                    <td className="px-2.5 py-1.5 theme-text-soft">{teacher.Email ?? teacher.email ?? "Not provided"}</td>
-                    <td className="px-2.5 py-1.5 theme-text-soft">
+                    <td data-label="Email" className="px-2.5 py-1.5 theme-text-soft">{teacher.Email ?? teacher.email ?? "Not provided"}</td>
+                    <td data-label="Courses" className="px-2.5 py-1.5 theme-text-soft">
                       {courses.length === 0 ? (
                         <span className="theme-text-muted">None</span>
                       ) : (
@@ -213,14 +213,14 @@ export default function AdminTeachersPage() {
                         </div>
                       )}
                     </td>
-                    <td className="px-2.5 py-1.5 theme-text-soft">{teacher.Department ?? teacher.department ?? "Not provided"}</td>
-                    <td className="px-2.5 py-1.5">
+                    <td data-label="Department" className="px-2.5 py-1.5 theme-text-soft">{teacher.Department ?? teacher.department ?? "Not provided"}</td>
+                    <td data-label="Status" className="px-2.5 py-1.5">
                       <Badge tone={teacher.Active ?? teacher.IsActive ?? teacher.isActive ? "success" : "warning"}>
                         {teacher.Active ?? teacher.IsActive ?? teacher.isActive ? "Active" : "Inactive"}
                       </Badge>
                     </td>
-                    <td className="px-2.5 py-1.5 theme-text-soft">{formatDate(teacher.HireDate ?? undefined)}</td>
-                    <td className="px-2.5 py-1.5">
+                    <td data-label="Hire" className="px-2.5 py-1.5 theme-text-soft">{formatDate(teacher.HireDate ?? undefined)}</td>
+                    <td data-label="Actions" className="px-2.5 py-1.5">
                       <div className="flex flex-wrap gap-2">
                           <button type="button" onClick={() => router.push(`/admin/teachers/${teacher.Id ?? teacher.id ?? teacher.teacher_id}`)} className="theme-text-primary underline underline-offset-4">
                           View

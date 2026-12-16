@@ -51,7 +51,7 @@ export function NotificationBell() {
       </button>
 
       {open ? (
-        <div className="absolute right-0 z-40 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-black/10 theme-bg-surface shadow-xl">
+        <div className="absolute right-0 z-40 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-md border border-[var(--border)] bg-white">
           <div className="flex items-center justify-between gap-3 border-b border-black/10 px-4 py-3">
             <div>
               <p className="text-sm font-semibold theme-text">Notifications</p>

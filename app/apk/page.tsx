@@ -40,13 +40,13 @@ export default function ApkPage() {
     <AuthShell title="Get the TCF Campus app" subtitle="Attendance, marks, fee challans and campus notices on your Android phone.">
       <div className="space-y-5">
         {release === "none" ? (
-          <p className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-800">
+          <p className="rounded-md border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-800">
             The first version of the app is still being built. Please check back in a little while.
           </p>
         ) : (
           <a
             href={DOWNLOAD_URL}
-            className="flex w-full items-center justify-center gap-2 rounded-xl theme-bg-primary px-5 py-3.5 text-base font-semibold theme-text-on-primary shadow-lg shadow-black/10 transition theme-hover-primary"
+            className="flex w-full items-center justify-center gap-2 rounded-md theme-bg-primary px-5 py-3 text-sm font-semibold theme-text-on-primary transition theme-hover-primary"
           >
             <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14" />

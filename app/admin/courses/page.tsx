@@ -81,7 +81,7 @@ export default function AdminCoursesPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full text-left text-sm theme-text">
+            <table className="record-table min-w-full text-left text-sm theme-text">
               <thead className="border-b border-black/10">
                 <tr>
                   <th className="px-2.5 py-1.5 font-medium theme-text-muted">Code</th>
@@ -94,11 +94,11 @@ export default function AdminCoursesPage() {
               <tbody>
                 {filteredCourses.map((course) => (
                   <tr key={getCourseId(course) || course.Code} className="border-b border-black/5 align-top">
-                    <td className="px-2.5 py-1.5 font-medium theme-text">{course.Code || <span className="theme-text-muted">—</span>}</td>
-                    <td className="px-2.5 py-1.5 theme-text-soft">{course.Name}</td>
-                    <td className="px-2.5 py-1.5 theme-text-soft">{course.Credits}</td>
-                    <td className="px-2.5 py-1.5 theme-text-soft max-w-md">{course.Description ?? "No description provided."}</td>
-                    <td className="px-2.5 py-1.5">
+                    <td data-label="Code" className="px-2.5 py-1.5 font-medium theme-text">{course.Code || <span className="theme-text-muted">—</span>}</td>
+                    <td data-label="Course" className="px-2.5 py-1.5 theme-text-soft">{course.Name}</td>
+                    <td data-label="Credits" className="px-2.5 py-1.5 theme-text-soft">{course.Credits}</td>
+                    <td data-label="Description" className="px-2.5 py-1.5 theme-text-soft max-w-md">{course.Description ?? "No description provided."}</td>
+                    <td data-label="Actions" className="px-2.5 py-1.5">
                       <div className="flex flex-wrap gap-2">
                         <button type="button" disabled={!getCourseId(course)} onClick={() => router.push(`/admin/courses/${getCourseId(course)}`)} className="theme-text-primary underline underline-offset-4 disabled:cursor-not-allowed disabled:opacity-50">View</button>
                         <button type="button" disabled={!getCourseId(course)} onClick={() => router.push(`/admin/courses/${getCourseId(course)}/edit`)} className="theme-text-soft underline underline-offset-4 disabled:cursor-not-allowed disabled:opacity-50">Edit</button>

@@ -78,7 +78,7 @@ export default function AdminSectionsPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full text-left text-sm theme-text">
+            <table className="record-table min-w-full text-left text-sm theme-text">
               <thead className="border-b border-black/10">
                 <tr>
                   <th className="px-2.5 py-1.5 font-medium theme-text-muted">Section</th>
@@ -97,11 +97,11 @@ export default function AdminSectionsPage() {
                   const isActive = section.IsActive ?? section.isActive ?? false;
                   return (
                     <tr key={sectionId} className="border-b border-black/5">
-                      <td className="px-2.5 py-1.5 font-medium theme-text">{sectionName}</td>
-                      <td className="px-2.5 py-1.5 theme-text-soft">{intermediateClass}</td>
-                      <td className="px-2.5 py-1.5 theme-text-soft">{startDate ? new Date(startDate).toLocaleString() : "Not provided"}</td>
-                      <td className="px-2.5 py-1.5 theme-text-soft">{isActive ? "Active" : "Inactive"}</td>
-                      <td className="px-2.5 py-1.5">
+                      <td data-label="Section" className="px-2.5 py-1.5 font-medium theme-text">{sectionName}</td>
+                      <td data-label="Class" className="px-2.5 py-1.5 theme-text-soft">{intermediateClass}</td>
+                      <td data-label="Start date" className="px-2.5 py-1.5 theme-text-soft">{startDate ? new Date(startDate).toLocaleString() : "Not provided"}</td>
+                      <td data-label="Status" className="px-2.5 py-1.5 theme-text-soft">{isActive ? "Active" : "Inactive"}</td>
+                      <td data-label="Actions" className="px-2.5 py-1.5">
                         <div className="flex flex-wrap gap-2">
                           <button type="button" onClick={() => router.push(`/admin/sections/${sectionId}`)} className="theme-text-primary underline underline-offset-4">View</button>
                           <button type="button" onClick={() => router.push(`/admin/sections/${sectionId}/edit`)} className="theme-text-soft underline underline-offset-4">Edit</button>

@@ -3,29 +3,28 @@
 @tailwind utilities;
 
 /*
- * TCF Campus theme, taken from The Citizens Foundation logo: leaf green (#0B8A44) and black wordmark.
- * --primary is a touch deeper than the logo green so small text and links on white keep >= 4.5:1 contrast.
+ * Institutional green and white. Small green text uses the darker green so it stays readable on white.
  */
 :root {
-  --brand: #0b8a44;
-  --page: #f6f7f8;
+  --brand: #16834a;
+  --page: #f6f9f6;
   --surface: #ffffff;
   --input: #ffffff;
-  --foreground: #10271a;
-  --text-soft: #3d5747;
-  --muted: #687f71;
-  --primary: #0a7f3f;
-  --primary-hover: #086832;
-  --primary-soft: #e2f3e8;
-  --primary-tint: #f0f8f3;
-  --primary-ring: rgba(10, 127, 63, 0.18);
+  --foreground: #202923;
+  --text-soft: #68746c;
+  --muted: #68746c;
+  --primary: #16834a;
+  --primary-hover: #11633a;
+  --primary-soft: #eaf5ee;
+  --primary-tint: #f6f9f6;
+  --primary-ring: rgba(22, 131, 74, 0.18);
   --on-primary: #ffffff;
-  --secondary: #0f5c34;
-  --secondary-hover: #0b4a29;
-  --secondary-soft: #e5f0e9;
-  --secondary-muted: #a6cbb3;
-  --page-muted: #e6f0e9;
-  --border: #d6e6db;
+  --secondary: #11633a;
+  --secondary-hover: #0d4e2d;
+  --secondary-soft: #eaf5ee;
+  --secondary-muted: #b7cfc0;
+  --page-muted: #f6f9f6;
+  --border: #e5ebe6;
   --background: var(--page);
   --accent: var(--primary);
   --secondary-accent: var(--secondary);
@@ -40,7 +39,11 @@ html {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), Arial, sans-serif;
+  font-family: var(--font-sans), Arial, sans-serif;
+}
+
+.font-mono {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
 }
 
 * {
@@ -55,7 +58,7 @@ textarea {
 }
 
 ::selection {
-  background: rgba(10, 127, 63, 0.2);
+  background: rgba(22, 131, 74, 0.18);
 }
 
 /* Consistent focus styling for every form control and button */
@@ -130,4 +133,44 @@ input[type="radio"] {
 .theme-accent { accent-color: var(--primary); }
 .theme-hover-primary:hover { background-color: var(--primary-hover); }
 .theme-hover-secondary:hover { background-color: var(--secondary-hover); }
+
+/* Admin record tables become labeled rows on a phone. Spreadsheet grids stay as tables. */
+@media (max-width: 767px) {
+  table.record-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  table.record-table,
+  table.record-table tbody,
+  table.record-table tr,
+  table.record-table td {
+    display: block;
+    width: 100%;
+  }
+
+  table.record-table tr {
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 0;
+  }
+
+  table.record-table td {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.2rem 0;
+    text-align: right;
+  }
+
+  table.record-table td::before {
+    content: attr(data-label);
+    flex: none;
+    text-align: left;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+}
 
