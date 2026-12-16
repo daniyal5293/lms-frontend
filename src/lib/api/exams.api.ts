@@ -48,6 +48,9 @@ export type Exam = {
 
   TeacherSectionCourse?: TeacherSectionCourse | null;
   teacherSectionCourse?: TeacherSectionCourse | null;
+
+  HasResults?: boolean;
+  hasResults?: boolean;
 };
 
 export type TeacherExamsResponse = {

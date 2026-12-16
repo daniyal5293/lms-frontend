@@ -64,6 +64,10 @@ export default function ForgotPasswordPage() {
       notify("error", "Validation failed", "New password and confirmation must match.");
       return;
     }
+    if (form.newPassword.length < 8 || !/\d/.test(form.newPassword) || !/[A-Z]/.test(form.newPassword) || !/[a-z]/.test(form.newPassword)) {
+      notify("error", "Validation failed", "Use at least 8 characters, with one number, one uppercase letter, and one lowercase letter.");
+      return;
+    }
 
     setSubmitting(true);
     try {

@@ -19,7 +19,6 @@ import {
   type Exam,
   type ExamType,
 } from "@/src/lib/api/exams.api";
-import { listResultsByExamId } from "@/src/lib/api/exams.api";
 import { ApiError } from "@/src/lib/api/client";
 import { listTeachers } from "@/src/lib/api/teachers.api";
 import { listTeacherSectionCoursesByTeacherId } from "@/src/lib/api/teacher-section-course.api";
@@ -164,18 +163,12 @@ export default function TeacherExamsPage() {
       setAssignments(sortAssignments(assignmentData));
       setExams(examData);
       setExamTypes(examTypeData);
-
-      const resultChecks = await Promise.all(
-        examData.map(async (exam) => {
-          const examId = getExamId(exam);
-          const assignment = assignmentData.find((item) => normalizedId(assignmentId(item)) === normalizedId(getExamAssignmentId(exam)));
-          const currentSectionId = assignment ? sectionId(assignment) : "";
-          if (!examId || !currentSectionId) return [examId, false] as const;
-          const results = await listResultsByExamId(examId).catch(() => []);
-          return [examId, results.length > 0] as const;
-        }),
-      );
-      setUploadedExamIds(new Set(resultChecks.filter(([, hasResults]) => hasResults).map(([id]) => id)));
+      setUploadedExamIds(new Set(
+        examData
+          .filter((exam) => exam.HasResults ?? exam.hasResults)
+          .map((exam) => getExamId(exam))
+          .filter((examId): examId is string => Boolean(examId)),
+      ));
 
       const firstSectionId = normalizedId(sectionId(assignmentData[0]));
 
