@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { InvoicesTab } from "@/src/components/fees/InvoicesTab";
 import { ReportsTab } from "@/src/components/fees/ReportsTab";
 import { TransactionsTab } from "@/src/components/fees/TransactionsTab";
@@ -18,6 +18,27 @@ import { generateInvoicesBulk, listPendingFeesByStudent, type BulkGenerateInvoic
 import { listSections } from "@/src/lib/api/sections.api";
 import { listStudentsBySectionId } from "@/src/lib/api/students.api";
 import type { ApplicableFee, FeeCategory, FeeType, Section, Student } from "@/src/lib/types";
+import { invalidateQuery, queryKeys, useCachedQuery } from "@/src/lib/queryCache";
+import { TableSkeleton } from "@/src/components/ui/Skeleton";
+
+type FeeBundle = {
+  categories: FeeCategory[];
+  feeTypes: FeeType[];
+  sections: Section[];
+  students: Student[];
+  applicableFees: ApplicableFee[];
+};
+
+async function loadFeeBundle(): Promise<FeeBundle> {
+  const [categories, feeTypes, sections, students, applicableFees] = await Promise.all([
+    listFeeCategories(),
+    listFeeTypes(),
+    listSections(),
+    listFeeStudents(),
+    listApplicableFees(),
+  ]);
+  return { categories, feeTypes, sections, students: students as Student[], applicableFees };
+}
 
 const categoryId = (category: FeeCategory) => category.categoryId ?? category.CategoryId ?? "";
 const categoryName = (category: FeeCategory) => category.categoryName ?? category.CategoryName ?? "";
@@ -64,11 +85,12 @@ const TABS = [["invoices", "Invoices"], ["generate", "Generate invoice"], ["char
 export function FeeManagement() {
   const { notify } = useNotifications();
   const [activeTab, setActiveTab] = useState<FeeManagementTab>("invoices");
-  const [categories, setCategories] = useState<FeeCategory[]>([]);
-  const [feeTypes, setFeeTypes] = useState<FeeType[]>([]);
-  const [sections, setSections] = useState<Section[]>([]);
-  const [students, setStudents] = useState<Student[]>([]);
-  const [applicableFees, setApplicableFees] = useState<ApplicableFee[]>([]);
+  const { data: feeData, loading, error: feeError } = useCachedQuery(queryKeys.fees, loadFeeBundle);
+  const categories = feeData?.categories ?? [];
+  const feeTypes = feeData?.feeTypes ?? [];
+  const sections = feeData?.sections ?? [];
+  const students = feeData?.students ?? [];
+  const applicableFees = feeData?.applicableFees ?? [];
   const [applicableFeeTargetMode, setApplicableFeeTargetMode] = useState<"student" | "section">("student");
   const [invoiceTargetMode, setInvoiceTargetMode] = useState<"student" | "section">("student");
   const [name, setName] = useState("");
@@ -85,29 +107,11 @@ export function FeeManagement() {
   const [pendingFeesLoading, setPendingFeesLoading] = useState(false);
   const [generatingInvoice, setGeneratingInvoice] = useState(false);
   const [skippedFees, setSkippedFees] = useState<SkippedFee[]>([]);
-  const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    try {
-      const [categoryData, feeTypeData, sectionData, studentData, applicableFeeData] = await Promise.all([listFeeCategories(), listFeeTypes(), listSections(), listFeeStudents(), listApplicableFees()]);
-      setCategories(categoryData);
-      setFeeTypes(feeTypeData);
-      setSections(sectionData);
-      setStudents(studentData as Student[]);
-      setApplicableFees(applicableFeeData);
-    } catch (error) {
-      notify("error", "Fee data unavailable", error instanceof ApiError ? error.message : "Unable to load fee management data.");
-    } finally {
-      setLoading(false);
-    }
-  }, [notify]);
-
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    void loadData();
-  }, [loadData]);
+    if (feeError) notify("error", "Fee data unavailable", feeError instanceof ApiError ? feeError.message : "Unable to load fee management data.");
+  }, [feeError, notify]);
 
   const resetForm = () => {
     setName("");
@@ -182,7 +186,7 @@ export function FeeManagement() {
         notify("success", "Fee category created", "The fee category was created successfully.");
       }
       resetForm();
-      await loadData();
+      invalidateQuery(queryKeys.fees);
     } catch (error) {
       notify("error", editingId ? "Update failed" : "Creation failed", error instanceof ApiError ? error.message : "Unable to save the fee category.");
     } finally {
@@ -209,7 +213,7 @@ export function FeeManagement() {
         notify("success", "Fee type created", "The fee type was created successfully.");
       }
       resetFeeTypeForm();
-      await loadData();
+      invalidateQuery(queryKeys.fees);
     } catch (error) {
       notify("error", editingFeeTypeId ? "Update failed" : "Creation failed", error instanceof ApiError ? error.message : "Unable to save the fee type.");
     } finally {
@@ -307,7 +311,7 @@ export function FeeManagement() {
         notify(result.created > 0 ? "success" : "error", "Fees charged", `Applied ${result.created} student-fee assignments${skippedTotal ? `; skipped ${skippedTotal}${result.skipped[0] ? ` (${result.skipped[0].reason})` : ""}.` : "."}`);
       }
       resetApplicableFeeForm();
-      await loadData();
+      invalidateQuery(queryKeys.fees);
     } catch (error) {
       notify("error", editingApplicableFeeId ? "Update failed" : "Charge failed", error instanceof ApiError ? error.message : "Unable to save the charged fee.");
     } finally {
@@ -320,7 +324,7 @@ export function FeeManagement() {
     try {
       await deleteApplicableFee(id);
       notify("success", "Fee removed", "The fee is no longer applied to this student.");
-      await loadData();
+      invalidateQuery(queryKeys.fees);
     } catch (error) {
       notify("error", "Removal failed", error instanceof ApiError ? error.message : "Unable to remove this fee.");
     }
@@ -405,7 +409,7 @@ export function FeeManagement() {
         {activeTab === "categories" ? <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,24rem)]">
           <Card>
             <h2 className="mb-2.5 text-lg font-semibold theme-text">Fee categories</h2>
-            {loading ? <div className="text-sm theme-text-muted">Loading fee categories...</div> : categories.length === 0 ? <p className="py-8 text-sm theme-text-muted">No fee categories found.</p> : (
+            {loading ? <TableSkeleton columns={3} /> : categories.length === 0 ? <p className="py-8 text-sm theme-text-muted">No fee categories found.</p> : (
               <div className="overflow-x-auto">
                 <table className="min-w-full text-left text-sm">
                   <thead className="border-b border-black/10"><tr><th className="px-2.5 py-1.5 theme-text-muted">Category name</th><th className="px-2.5 py-1.5 text-right theme-text-muted">Actions</th></tr></thead>
@@ -428,7 +432,7 @@ export function FeeManagement() {
         {activeTab === "types" ? <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,24rem)]">
           <Card>
             <h2 className="mb-2.5 text-lg font-semibold theme-text">Fee types</h2>
-            {loading ? <div className="text-sm theme-text-muted">Loading fee types...</div> : feeTypes.length === 0 ? <p className="py-8 text-sm theme-text-muted">No fee types found.</p> : (
+            {loading ? <TableSkeleton columns={4} /> : feeTypes.length === 0 ? <p className="py-8 text-sm theme-text-muted">No fee types found.</p> : (
               <div className="overflow-x-auto">
                 <table className="min-w-full text-left text-sm">
                   <thead className="border-b border-black/10"><tr><th className="px-2.5 py-1.5 theme-text-muted">Name</th><th className="px-2.5 py-1.5 theme-text-muted">Category</th><th className="px-2.5 py-1.5 theme-text-muted">Amount</th><th className="px-2.5 py-1.5 theme-text-muted">Term</th><th className="px-2.5 py-1.5 theme-text-muted">Status</th><th className="px-2.5 py-1.5 text-right theme-text-muted">Actions</th></tr></thead>
@@ -465,7 +469,7 @@ export function FeeManagement() {
         {activeTab === "charged" ? <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,24rem)]">
           <Card>
             <h2 className="mb-2.5 text-lg font-semibold theme-text">Charged fees</h2>
-            {loading ? <div className="text-sm theme-text-muted">Loading charged fees...</div> : applicableFees.length === 0 ? <p className="py-8 text-sm theme-text-muted">No fees have been charged yet.</p> : (
+            {loading ? <TableSkeleton columns={4} /> : applicableFees.length === 0 ? <p className="py-8 text-sm theme-text-muted">No fees have been charged yet.</p> : (
               <div className="overflow-x-auto">
                 <table className="min-w-full text-left text-sm">
                   <thead className="border-b border-black/10"><tr><th className="px-2.5 py-1.5 theme-text-muted">Student</th><th className="px-2.5 py-1.5 theme-text-muted">Fee</th><th className="px-2.5 py-1.5 theme-text-muted">Amount</th><th className="px-2.5 py-1.5 theme-text-muted">Term</th><th className="px-2.5 py-1.5 theme-text-muted">Status</th><th className="px-2.5 py-1.5 text-right theme-text-muted">Actions</th></tr></thead>

@@ -12,6 +12,7 @@ import { PageHeader } from "@/src/components/ui/PageHeader";
 import { useNotifications } from "@/src/components/providers/NotificationProvider";
 import { createTeacher } from "@/src/lib/api/teachers.api";
 import { ApiError } from "@/src/lib/api/client";
+import { invalidateQuery, queryKeys } from "@/src/lib/queryCache";
 
 const initialState = {
   email: "",
@@ -71,6 +72,7 @@ export default function NewTeacherPage() {
         salary: Number(form.salary),
       });
       notify("success", "Teacher created", "The teacher was added successfully.");
+      invalidateQuery(queryKeys.teachers);
       router.push("/admin/teachers");
     } catch (error) {
       const message = error instanceof ApiError ? error.message : "Unable to create teacher.";

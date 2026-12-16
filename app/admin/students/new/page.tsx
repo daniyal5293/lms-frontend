@@ -9,6 +9,7 @@ import { Card } from "@/src/components/ui/Card";
 import { PageHeader } from "@/src/components/ui/PageHeader";
 import { ApiError } from "@/src/lib/api/client";
 import { createStudent } from "@/src/lib/api/students.api";
+import { invalidateQuery, queryKeys } from "@/src/lib/queryCache";
 
 export default function NewStudentPage() {
   const router = useRouter();
@@ -28,6 +29,7 @@ export default function NewStudentPage() {
               try {
                 await createStudent(toStudentPayload(values));
                 notify("success", "Student created", "The student account was created successfully.");
+                invalidateQuery(queryKeys.students);
                 router.push("/admin/students");
               } catch (error) {
                 notify("error", "Student creation failed", error instanceof ApiError ? error.message : "Unable to create student.");

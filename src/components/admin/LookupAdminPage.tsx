@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { ProtectedRoute } from "@/src/components/auth/ProtectedRoute";
 import { AppShell } from "@/src/components/layout/AppShell";
 import { useNotifications } from "@/src/components/providers/NotificationProvider";
@@ -12,34 +12,25 @@ import { Modal } from "@/src/components/ui/Modal";
 import { PageHeader } from "@/src/components/ui/PageHeader";
 import { ApiError } from "@/src/lib/api/client";
 import { createLookup, deleteLookup, listLookups, updateLookup, type LookupItem, type LookupKind } from "@/src/lib/api/lookups.api";
+import { invalidateQuery, queryKeys, useCachedQuery } from "@/src/lib/queryCache";
+import { TableSkeleton } from "@/src/components/ui/Skeleton";
 
 type Labels = { singular: string; plural: string; description: string; placeholder: string };
 
 /** Admin list page for cohorts and campuses: add, rename, activate/deactivate, delete when unused. */
 export function LookupAdminPage({ kind, labels }: { kind: LookupKind; labels: Labels }) {
   const { notify } = useNotifications();
-  const [items, setItems] = useState<LookupItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data, loading, error: loadError } = useCachedQuery(queryKeys.lookups(kind), () => listLookups(kind));
+  const items = data ?? [];
   const [editing, setEditing] = useState<LookupItem | "new" | null>(null);
   const [name, setName] = useState("");
   const [isActive, setIsActive] = useState(true);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
-  const load = useCallback(async () => {
-    try {
-      setItems(await listLookups(kind));
-    } catch (reason) {
-      notify("error", `${labels.plural} unavailable`, reason instanceof ApiError ? reason.message : `Unable to load ${labels.plural.toLowerCase()}.`);
-    } finally {
-      setLoading(false);
-    }
-  }, [kind, labels.plural, notify]);
-
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    void load();
-  }, [load]);
+    if (loadError) notify("error", `${labels.plural} unavailable`, loadError instanceof ApiError ? loadError.message : `Unable to load ${labels.plural.toLowerCase()}.`);
+  }, [labels.plural, loadError, notify]);
 
   const openForm = (item: LookupItem | "new") => {
     setEditing(item);
@@ -61,7 +52,7 @@ export function LookupAdminPage({ kind, labels }: { kind: LookupKind; labels: La
       else if (editing) await updateLookup(kind, editing.id, payload);
       notify("success", `${labels.singular} saved`, payload.name);
       setEditing(null);
-      void load();
+      invalidateQuery(queryKeys.lookups(kind));
     } catch (reason) {
       setError(reason instanceof ApiError ? reason.message : `Unable to save the ${labels.singular.toLowerCase()}.`);
     } finally {
@@ -73,7 +64,7 @@ export function LookupAdminPage({ kind, labels }: { kind: LookupKind; labels: La
     try {
       await updateLookup(kind, item.id, { name: item.name, isActive: !item.isActive });
       notify("success", item.isActive ? `${labels.singular} deactivated` : `${labels.singular} activated`, item.name);
-      void load();
+      invalidateQuery(queryKeys.lookups(kind));
     } catch (reason) {
       notify("error", "Update failed", reason instanceof ApiError ? reason.message : "Unable to update.");
     }
@@ -84,7 +75,7 @@ export function LookupAdminPage({ kind, labels }: { kind: LookupKind; labels: La
     try {
       await deleteLookup(kind, item.id);
       notify("success", `${labels.singular} deleted`, item.name);
-      void load();
+      invalidateQuery(queryKeys.lookups(kind));
     } catch (reason) {
       notify("error", "Deletion failed", reason instanceof ApiError ? reason.message : "Unable to delete.");
     }
@@ -97,7 +88,7 @@ export function LookupAdminPage({ kind, labels }: { kind: LookupKind; labels: La
 
         <Card>
           {loading ? (
-            <div className="text-sm theme-text-muted">Loading {labels.plural.toLowerCase()}...</div>
+            <TableSkeleton columns={4} />
           ) : items.length === 0 ? (
             <p className="py-8 text-center text-sm theme-text-muted">No {labels.plural.toLowerCase()} yet.</p>
           ) : (

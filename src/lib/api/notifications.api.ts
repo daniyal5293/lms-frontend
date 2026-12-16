@@ -13,6 +13,7 @@ export type InboxNotification = {
   priority: NotificationPriority;
   senderName: string;
   senderRole: string;
+  senderDetail?: string;
   createdAt: string;
   isRead: boolean;
   readAt?: string | null;

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { queryKeys, useCachedQuery } from "@/src/lib/queryCache";
+import { StatSkeleton } from "@/src/components/ui/Skeleton";
 import {
   BarList,
   ChartCard,
@@ -30,28 +31,14 @@ import { formatSectionText } from "@/src/lib/utils";
 const percent = (value: number) => `${value}%`;
 const percentOrDash = (value: number | null) => (value === null ? "–" : percent(value));
 
-function useDashboard<T>(load: () => Promise<T>) {
-  const [data, setData] = useState<T | null>(null);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    let active = true;
-    load()
-      .then((result) => {
-        if (active) setData(result);
-      })
-      .catch((reason) => {
-        if (active) setError(reason instanceof ApiError ? reason.message : "Unable to load the dashboard.");
-      });
-    return () => {
-      active = false;
-    };
-  }, [load]);
-
-  return { data, error };
+function useDashboard<T>(key: string, load: () => Promise<T>) {
+  const { data, loading, error } = useCachedQuery(key, load);
+  const message = error instanceof ApiError ? error.message : error ? "Unable to load the dashboard." : "";
+  return { data: data ?? null, error: message, loading };
 }
 
-function DashboardState({ error }: { error: string }) {
+function DashboardState({ error, loading }: { error: string; loading?: boolean }) {
+  if (loading && !error) return <StatSkeleton count={5} />;
   return <Card className="text-sm theme-text-muted">{error || "Loading dashboard..."}</Card>;
 }
 
@@ -85,8 +72,8 @@ function AttendanceTrend({ weeks }: { weeks: AttendanceWeek[] }) {
 }
 
 export function AdminDashboard() {
-  const { data, error } = useDashboard<AdminData>(getAdminDashboard);
-  if (!data) return <DashboardState error={error} />;
+  const { data, error, loading } = useDashboard<AdminData>(queryKeys.adminDashboard, getAdminDashboard);
+  if (!data) return <DashboardState error={error} loading={loading} />;
 
   const { attendance, fees } = data;
   const notYetDue = Math.max(fees.outstanding - fees.overdue, 0);
@@ -173,8 +160,8 @@ export function AdminDashboard() {
 }
 
 export function HodDashboard() {
-  const { data, error } = useDashboard<HodData>(getHodDashboard);
-  if (!data) return <DashboardState error={error} />;
+  const { data, error, loading } = useDashboard<HodData>(queryKeys.hodDashboard, getHodDashboard);
+  if (!data) return <DashboardState error={error} loading={loading} />;
 
   return (
     <div className="space-y-3">
@@ -242,8 +229,8 @@ export function HodDashboard() {
 }
 
 export function TeacherDashboard() {
-  const { data, error } = useDashboard<TeacherData>(getTeacherDashboard);
-  if (!data) return <DashboardState error={error} />;
+  const { data, error, loading } = useDashboard<TeacherData>(queryKeys.teacherDashboard, getTeacherDashboard);
+  if (!data) return <DashboardState error={error} loading={loading} />;
 
   const hasScores = data.scoreBands.some((band) => band.value > 0);
   const legendSegments = data.attendanceBySection[0] ? attendanceSegments(data.attendanceBySection[0]) : [];

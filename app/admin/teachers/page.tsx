@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ProtectedRoute } from "@/src/components/auth/ProtectedRoute";
 import { AppShell } from "@/src/components/layout/AppShell";
@@ -15,6 +15,8 @@ import { listTeachers, deleteTeacher, restoreTeacher, promoteTeacher, demoteTeac
 import { ApiError } from "@/src/lib/api/client";
 import type { Teacher } from "@/src/lib/types";
 import { formatDate, shortProgramName } from "@/src/lib/utils";
+import { invalidateQuery, queryKeys, useCachedQuery } from "@/src/lib/queryCache";
+import { TableSkeleton } from "@/src/components/ui/Skeleton";
 
 const teacherName = (teacher: Teacher) => teacher.Fullname ?? teacher.FullName ?? teacher.fullname ?? "Unknown";
 const isHod = (teacher: Teacher) => (teacher.Role ?? teacher.role ?? "").toUpperCase() === "HOD";
@@ -45,29 +47,15 @@ function groupAssignments(teacher: Teacher): CourseAssignments[] {
 export default function AdminTeachersPage() {
   const router = useRouter();
   const { notify } = useNotifications();
-  const [teachers, setTeachers] = useState<Teacher[]>([]);
+  const { data, loading, error } = useCachedQuery(queryKeys.teachers, listTeachers);
+  const teachers = data ?? [];
   const [query, setQuery] = useState("");
-  const [loading, setLoading] = useState(true);
   const [detailsTeacher, setDetailsTeacher] = useState<Teacher | null>(null);
   const detailGroups = useMemo(() => (detailsTeacher ? groupAssignments(detailsTeacher) : []), [detailsTeacher]);
 
-  const loadTeachers = useCallback(async () => {
-    setLoading(true);
-    try {
-      const data = await listTeachers();
-      setTeachers(data);
-    } catch (error) {
-      const message = error instanceof ApiError ? error.message : "Unable to load teachers.";
-      notify("error", "Teacher list failed", message);
-    } finally {
-      setLoading(false);
-    }
-  }, [notify]);
-
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    void loadTeachers();
-  }, [loadTeachers]);
+    if (error) notify("error", "Teacher list failed", error instanceof ApiError ? error.message : "Unable to load teachers.");
+  }, [error, notify]);
 
   const filteredTeachers = useMemo(() => {
     const value = query.trim().toLowerCase();
@@ -100,7 +88,7 @@ export default function AdminTeachersPage() {
     try {
       await deleteTeacher(id);
       notify("success", "Teacher deleted", "The teacher record was removed successfully.");
-      loadTeachers();
+      invalidateQuery(queryKeys.teachers);
     } catch (error) {
       const message = error instanceof ApiError ? error.message : "Unable to delete teacher.";
       notify("error", "Deletion failed", message);
@@ -113,7 +101,7 @@ export default function AdminTeachersPage() {
     try {
       await restoreTeacher(id);
       notify("success", "Teacher restored", "The teacher has been restored.");
-      loadTeachers();
+      invalidateQuery(queryKeys.teachers);
     } catch (error) {
       const message = error instanceof ApiError ? error.message : "Unable to restore teacher.";
       notify("error", "Restore failed", message);
@@ -129,7 +117,7 @@ export default function AdminTeachersPage() {
     try {
       await promoteTeacher(id);
       notify("success", "Teacher promoted", "Teacher was promoted to HOD.");
-      loadTeachers();
+      invalidateQuery(queryKeys.teachers);
     } catch (error) {
       const message = error instanceof ApiError ? error.message : "Unable to promote teacher.";
       notify("error", "Promotion failed", message);
@@ -145,7 +133,7 @@ export default function AdminTeachersPage() {
     try {
       await demoteTeacher(id);
       notify("success", "Teacher demoted", "The teacher role was updated.");
-      loadTeachers();
+      invalidateQuery(queryKeys.teachers);
     } catch (error) {
       const message = error instanceof ApiError ? error.message : "Unable to demote teacher.";
       notify("error", "Demotion failed", message);
@@ -176,7 +164,7 @@ export default function AdminTeachersPage() {
 
       <Card>
         {loading ? (
-          <div className="text-sm theme-text-muted">Loading teachers...</div>
+          <TableSkeleton columns={5} />
         ) : filteredTeachers.length === 0 ? (
           <div className="py-8 text-center">
             <h3 className="text-lg font-semibold theme-text">No teachers found</h3>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { ProtectedRoute } from "@/src/components/auth/ProtectedRoute";
 import { AppShell } from "@/src/components/layout/AppShell";
 import { useNotifications } from "@/src/components/providers/NotificationProvider";
@@ -18,6 +18,8 @@ import {
   updateDepartment,
   type Department,
 } from "@/src/lib/api/departments.api";
+import { invalidateQuery, queryKeys, useCachedQuery } from "@/src/lib/queryCache";
+import { TableSkeleton } from "@/src/components/ui/Skeleton";
 
 type FormState = { name: string; description: string; isActive: boolean };
 
@@ -25,27 +27,16 @@ const emptyForm: FormState = { name: "", description: "", isActive: true };
 
 export default function DepartmentsPage() {
   const { notify } = useNotifications();
-  const [departments, setDepartments] = useState<Department[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data, loading, error: loadError } = useCachedQuery(queryKeys.departments, listDepartments);
+  const departments = data ?? [];
   const [editing, setEditing] = useState<Department | "new" | null>(null);
   const [form, setForm] = useState<FormState>(emptyForm);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
-  const load = useCallback(async () => {
-    try {
-      setDepartments(await listDepartments());
-    } catch (reason) {
-      notify("error", "Department list failed", reason instanceof ApiError ? reason.message : "Unable to load departments.");
-    } finally {
-      setLoading(false);
-    }
-  }, [notify]);
-
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    void load();
-  }, [load]);
+    if (loadError) notify("error", "Department list failed", loadError instanceof ApiError ? loadError.message : "Unable to load departments.");
+  }, [loadError, notify]);
 
   const openForm = (department: Department | "new") => {
     setEditing(department);
@@ -75,7 +66,7 @@ export default function DepartmentsPage() {
         notify("success", "Department updated", `${payload.name} was saved.`);
       }
       setEditing(null);
-      void load();
+      invalidateQuery(queryKeys.departments);
     } catch (reason) {
       setError(reason instanceof ApiError ? reason.message : "Unable to save the department.");
     } finally {
@@ -91,7 +82,7 @@ export default function DepartmentsPage() {
         isActive: !department.isActive,
       });
       notify("success", department.isActive ? "Department deactivated" : "Department activated", department.name);
-      void load();
+      invalidateQuery(queryKeys.departments);
     } catch (reason) {
       notify("error", "Update failed", reason instanceof ApiError ? reason.message : "Unable to update the department.");
     }
@@ -102,7 +93,7 @@ export default function DepartmentsPage() {
     try {
       await deleteDepartment(department.departmentId);
       notify("success", "Department deleted", department.name);
-      void load();
+      invalidateQuery(queryKeys.departments);
     } catch (reason) {
       notify("error", "Deletion failed", reason instanceof ApiError ? reason.message : "Unable to delete the department.");
     }
@@ -119,7 +110,7 @@ export default function DepartmentsPage() {
 
         <Card>
           {loading ? (
-            <div className="text-sm theme-text-muted">Loading departments...</div>
+            <TableSkeleton columns={4} />
           ) : departments.length === 0 ? (
             <div className="py-8 text-center">
               <h3 className="text-lg font-semibold theme-text">No departments yet</h3>

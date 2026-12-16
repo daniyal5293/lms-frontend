@@ -11,6 +11,7 @@ import { PageHeader } from "@/src/components/ui/PageHeader";
 import { useNotifications } from "@/src/components/providers/NotificationProvider";
 import { createSection } from "@/src/lib/api/sections.api";
 import { ApiError } from "@/src/lib/api/client";
+import { invalidateQuery, queryKeys } from "@/src/lib/queryCache";
 
 const initialState = {
   sectionName: "",
@@ -42,6 +43,7 @@ export default function NewSectionPage() {
         IsActive: form.IsActive,
       });
       notify("success", "Section created", "The section was added successfully.");
+      invalidateQuery(queryKeys.sections);
       router.push("/admin/sections");
     } catch (error) {
       const message = error instanceof ApiError ? error.message : "Unable to create section.";

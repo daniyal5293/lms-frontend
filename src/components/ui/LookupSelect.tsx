@@ -13,12 +13,14 @@ export function LookupSelect({
   label,
   value,
   onChange,
+  onBlur,
   error,
 }: {
   kind: LookupKind;
   label: string;
   value: string;
   onChange: (id: string) => void;
+  onBlur?: () => void;
   error?: string;
 }) {
   const [items, setItems] = useState<LookupItem[]>([]);
@@ -33,7 +35,7 @@ export function LookupSelect({
   const options = items.filter((item) => item.isActive || item.id === value);
 
   return (
-    <Select label={label} value={value} onChange={(event) => onChange(event.target.value)} error={error ?? (loadError || undefined)}>
+    <Select label={label} value={value} onBlur={onBlur} onChange={(event) => onChange(event.target.value)} error={error ?? (loadError || undefined)}>
       <option value="">{items.length === 0 && !loadError ? "Loading..." : `Select a ${label.toLowerCase()}`}</option>
       {options.map((item) => (
         <option key={item.id} value={item.id}>

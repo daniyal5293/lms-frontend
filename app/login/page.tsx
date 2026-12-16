@@ -10,6 +10,7 @@ import { Button } from "@/src/components/ui/Button";
 import { Input } from "@/src/components/ui/Input";
 import { loginUser } from "@/src/lib/api/auth.api";
 import { ApiError } from "@/src/lib/api/client";
+import { isStudentOnly } from "@/src/lib/utils";
 
 const initialValues = { email: "", password: "" };
 
@@ -48,7 +49,7 @@ export default function LoginPage() {
       const response = await loginUser(form.email.trim(), form.password);
       login(response.User, response.AccessToken);
       notify("success", "Welcome back", `Signed in as ${response.User.FullName}.`);
-      router.push("/dashboard");
+      router.push(isStudentOnly(response.User) ? "/apk" : "/dashboard");
     } catch (error) {
       const message =
         error instanceof ApiError

@@ -35,7 +35,7 @@ export function NotificationBell() {
       <button
         type="button"
         onClick={() => setOpen((current) => !current)}
-        className="relative rounded-xl border border-black/10 bg-transparent p-2 theme-text transition hover:bg-black/5"
+        className="relative rounded-md p-2 theme-text transition hover:bg-black/5"
         aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
         aria-expanded={open}
       >
@@ -90,7 +90,7 @@ export function NotificationBell() {
                       </span>
                       <span className="mt-0.5 line-clamp-2 block text-xs theme-text-soft">{item.message}</span>
                       <span className="mt-1 block text-[11px] theme-text-muted">
-                        {item.senderName} · {item.senderRole} · {formatRelativeTime(item.createdAt)}
+                        {[item.senderName, item.senderRole, item.senderDetail].filter(Boolean).join(" · ")} · {formatRelativeTime(item.createdAt)}
                       </span>
                     </span>
                   </button>

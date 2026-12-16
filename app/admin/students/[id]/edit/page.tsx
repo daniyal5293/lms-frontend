@@ -10,6 +10,7 @@ import { Card } from "@/src/components/ui/Card";
 import { PageHeader } from "@/src/components/ui/PageHeader";
 import { ApiError } from "@/src/lib/api/client";
 import { getStudentById, updateStudent } from "@/src/lib/api/students.api";
+import { invalidateQuery, queryKeys } from "@/src/lib/queryCache";
 import type { Student } from "@/src/lib/types";
 
 const read = (student: Student, pascal: keyof Student, camel: keyof Student) => String(student[pascal] ?? student[camel] ?? "");
@@ -63,6 +64,7 @@ export default function EditStudentPage() {
                 try {
                   await updateStudent(studentId, toStudentPayload(values));
                   notify("success", "Student updated", "The student record was updated successfully.");
+                  invalidateQuery(queryKeys.students);
                   router.push(`/admin/students/${studentId}`);
                 } catch (error) {
                   notify("error", "Update failed", error instanceof ApiError ? error.message : "Unable to update student.");

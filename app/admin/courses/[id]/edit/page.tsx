@@ -10,6 +10,7 @@ import { PageHeader } from "@/src/components/ui/PageHeader";
 import { useNotifications } from "@/src/components/providers/NotificationProvider";
 import { getCourseById, updateCourse } from "@/src/lib/api/courses.api";
 import { ApiError } from "@/src/lib/api/client";
+import { invalidateQuery, queryKeys } from "@/src/lib/queryCache";
 
 const initialState = {
   Name: "",
@@ -59,6 +60,7 @@ export default function EditCoursePage() {
         courseDuration: Number(form.Credits),
       });
       notify("success", "Course updated", "The course information was saved.");
+      invalidateQuery(queryKeys.courses);
       router.push(`/admin/courses/${courseId}`);
     } catch (error) {
       const message = error instanceof ApiError ? error.message : "Unable to update course.";

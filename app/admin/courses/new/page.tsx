@@ -10,6 +10,7 @@ import { PageHeader } from "@/src/components/ui/PageHeader";
 import { useNotifications } from "@/src/components/providers/NotificationProvider";
 import { createCourse } from "@/src/lib/api/courses.api";
 import { ApiError } from "@/src/lib/api/client";
+import { invalidateQuery, queryKeys } from "@/src/lib/queryCache";
 
 const initialState = {
   CourseName: "",
@@ -42,6 +43,7 @@ export default function NewCoursePage() {
         courseDuration: Number(form.CourseDuration),
       });
       notify("success", "Course created", "The course was added successfully.");
+      invalidateQuery(queryKeys.courses);
       router.push("/admin/courses");
     } catch (error) {
       const message = error instanceof ApiError ? error.message : "Unable to create course.";

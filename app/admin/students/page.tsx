@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ProtectedRoute } from "@/src/components/auth/ProtectedRoute";
 import { AppShell } from "@/src/components/layout/AppShell";
@@ -15,6 +15,8 @@ import { Input } from "@/src/components/ui/Input";
 import { PageHeader } from "@/src/components/ui/PageHeader";
 import { Select } from "@/src/components/ui/Select";
 import { studentSectionLabel } from "@/src/lib/utils";
+import { queryKeys, useCachedQuery } from "@/src/lib/queryCache";
+import { TableSkeleton } from "@/src/components/ui/Skeleton";
 
 const studentId = (student: Student) => student.Id ?? student.id ?? student.StudentId ?? student.studentId ?? student.student_id ?? "";
 const studentName = (student: Student) => student.FullName ?? student.fullName ?? "Unnamed student";
@@ -23,26 +25,14 @@ const isActive = (student: Student) => student.IsActive ?? student.isActive ?? t
 export default function StudentsPage() {
   const router = useRouter();
   const { notify } = useNotifications();
-  const [students, setStudents] = useState<Student[]>([]);
+  const { data, setData, loading, error } = useCachedQuery(queryKeys.students, listStudents);
+  const students = data ?? [];
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "active" | "inactive">("all");
-  const [loading, setLoading] = useState(true);
-
-  const loadStudents = useCallback(async () => {
-    setLoading(true);
-    try {
-      setStudents(await listStudents());
-    } catch (error) {
-      notify("error", "Student list failed", error instanceof ApiError ? error.message : "Unable to load students.");
-    } finally {
-      setLoading(false);
-    }
-  }, [notify]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    void loadStudents();
-  }, [loadStudents]);
+    if (error) notify("error", "Student list failed", error instanceof ApiError ? error.message : "Unable to load students.");
+  }, [error, notify]);
 
   const filteredStudents = useMemo(() => {
     const value = query.trim().toLowerCase();
@@ -62,7 +52,7 @@ export default function StudentsPage() {
     try {
       const result = await deleteStudent(id);
       notify("success", result?.deactivated ? "Student deactivated" : "Student deleted", result?.message ?? "The student was removed successfully.");
-      void loadStudents();
+      setData((current) => (current ?? []).filter((item) => studentId(item) !== id));
     } catch (error) {
       notify("error", "Deletion failed", error instanceof ApiError ? error.message : "Unable to delete student.");
     }
@@ -74,7 +64,7 @@ export default function StudentsPage() {
     if (!activate && !window.confirm(`Deactivate ${studentName(student)}? They will be signed out and unable to log in until reactivated.`)) return;
     try {
       const updated = await setStudentStatus(id, activate);
-      setStudents((current) => current.map((item) => (studentId(item) === id ? { ...item, ...updated } : item)));
+      setData((current) => (current ?? []).map((item) => (studentId(item) === id ? { ...item, ...updated } : item)));
       notify("success", activate ? "Student activated" : "Student deactivated", studentName(student));
     } catch (error) {
       notify("error", "Status change failed", error instanceof ApiError ? error.message : "Unable to change status.");
@@ -115,7 +105,7 @@ export default function StudentsPage() {
         </Card>
         <Card>
           {loading ? (
-            <div className="text-sm theme-text-muted">Loading students...</div>
+            <TableSkeleton columns={7} />
           ) : filteredStudents.length === 0 ? (
             <div className="py-8 text-center"><h3 className="text-lg font-semibold theme-text">No students found</h3><p className="mt-2 text-sm theme-text-muted">No student records match your search.</p></div>
           ) : (

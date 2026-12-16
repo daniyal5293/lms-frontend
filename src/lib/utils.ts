@@ -128,6 +128,11 @@ export function isUserInRole(user: User | null | undefined, roles: Role | Role[]
   return user.Roles.some((role) => allowed.includes(role));
 }
 
+/** A student with no staff role uses the mobile app, not the web portal. */
+export function isStudentOnly(user: User | null | undefined) {
+  return Boolean(user?.Roles.length) && user!.Roles.every((role) => role === "Student");
+}
+
 export function getInitials(name?: string | null) {
   if (!name) return "U";
 

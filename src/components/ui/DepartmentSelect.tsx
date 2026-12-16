@@ -11,11 +11,13 @@ import { listDepartments, type Department } from "@/src/lib/api/departments.api"
 export function DepartmentSelect({
   value,
   onChange,
+  onBlur,
   error,
   label = "Department",
 }: {
   value: string;
   onChange: (departmentId: string) => void;
+  onBlur?: () => void;
   error?: string;
   label?: string;
 }) {
@@ -34,6 +36,7 @@ export function DepartmentSelect({
     <Select
       label={label}
       value={value}
+      onBlur={onBlur}
       onChange={(event) => onChange(event.target.value)}
       error={error ?? (loadError || undefined)}
     >

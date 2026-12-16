@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ProtectedRoute } from "@/src/components/auth/ProtectedRoute";
 import { AppShell } from "@/src/components/layout/AppShell";
@@ -12,33 +12,21 @@ import { useNotifications } from "@/src/components/providers/NotificationProvide
 import { listCourses, deleteCourse } from "@/src/lib/api/courses.api";
 import { ApiError } from "@/src/lib/api/client";
 import type { Course } from "@/src/lib/types";
+import { invalidateQuery, queryKeys, useCachedQuery } from "@/src/lib/queryCache";
+import { TableSkeleton } from "@/src/components/ui/Skeleton";
 
 const getCourseId = (course: Course) => course.Id ?? course.id ?? course.courseId ?? course.course_id ?? "";
 
 export default function AdminCoursesPage() {
   const router = useRouter();
   const { notify } = useNotifications();
-  const [courses, setCourses] = useState<Course[]>([]);
+  const { data, loading, error } = useCachedQuery(queryKeys.courses, listCourses);
+  const courses = data ?? [];
   const [query, setQuery] = useState("");
-  const [loading, setLoading] = useState(true);
-
-  const loadCourses = useCallback(async () => {
-    setLoading(true);
-    try {
-      const data = await listCourses();
-      setCourses(data);
-    } catch (error) {
-      const message = error instanceof ApiError ? error.message : "Unable to load courses.";
-      notify("error", "Course list failed", message);
-    } finally {
-      setLoading(false);
-    }
-  }, [notify]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    void loadCourses();
-  }, [loadCourses]);
+    if (error) notify("error", "Course list failed", error instanceof ApiError ? error.message : "Unable to load courses.");
+  }, [error, notify]);
 
   const filteredCourses = useMemo(() => {
     const value = query.trim().toLowerCase();
@@ -58,7 +46,7 @@ export default function AdminCoursesPage() {
     try {
       await deleteCourse(id);
       notify("success", "Course deleted", "The course was removed successfully.");
-      loadCourses();
+      invalidateQuery(queryKeys.courses);
     } catch (error) {
       const message = error instanceof ApiError ? error.message : "Unable to delete course.";
       notify("error", "Deletion failed", message);
@@ -86,7 +74,7 @@ export default function AdminCoursesPage() {
       </Card>
 
       <Card>
-        {loading ? <div className="text-sm theme-text-muted">Loading courses...</div> : filteredCourses.length === 0 ? (
+        {loading ? <TableSkeleton columns={4} /> : filteredCourses.length === 0 ? (
           <div className="py-8 text-center">
             <h3 className="text-lg font-semibold theme-text">No courses found</h3>
             <p className="mt-2 text-sm theme-text-muted">There are currently no courses available.</p>

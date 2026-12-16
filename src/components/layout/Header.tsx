@@ -40,13 +40,13 @@ export function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-30 border-b border-black/10 theme-bg-page backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-black/10 theme-bg-page">
       <div className="flex h-12 items-center justify-between gap-2 px-3 sm:px-4">
         <div className="flex items-center gap-3 lg:hidden">
           <button
             type="button"
             onClick={() => setMenuOpen((current) => !current)}
-            className="rounded-lg border border-black/10 theme-bg-surface px-2.5 py-1.5 text-sm theme-text"
+            className="px-2 py-1 text-sm font-medium theme-text"
             aria-label="Toggle navigation"
           >
             Menu
@@ -63,10 +63,10 @@ export function Header() {
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
           <NotificationBell />
-          <div className="hidden rounded-lg border border-black/10 theme-bg-surface px-2.5 py-1 text-xs theme-text-soft sm:block">
+          <div className="hidden text-xs theme-text-muted sm:block">
             {currentUser?.Roles?.[0] ?? "User"}
           </div>
-          <div className="flex items-center gap-2 rounded-lg border border-black/10 theme-bg-surface px-1.5 py-0.5">
+          <div className="flex items-center gap-2 px-1">
             <div className="flex h-6 w-6 items-center justify-center rounded-full theme-bg-primary text-xs font-semibold theme-text-on-primary">
               {getInitials(currentUser?.FullName ?? currentUser?.Email ?? "U")}
             </div>
@@ -77,14 +77,14 @@ export function Header() {
           </div>
           <Link
             href="/account/change-password"
-            className="hidden whitespace-nowrap rounded-lg border border-black/10 bg-transparent px-2.5 py-1 text-sm theme-text transition hover:bg-black/5 md:block"
+            className="hidden whitespace-nowrap px-2 py-1 text-sm theme-text-soft transition hover:theme-text md:block"
           >
             Change password
           </Link>
           <button
             type="button"
             onClick={handleLogout}
-            className="rounded-lg border border-black/10 bg-transparent px-2.5 py-1 text-sm theme-text transition hover:bg-black/5"
+            className="px-2 py-1 text-sm theme-text-soft transition hover:theme-text"
           >
             Logout
           </button>

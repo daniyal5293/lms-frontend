@@ -52,9 +52,9 @@ export function Sidebar({ userRole = "Student" }: SidebarProps) {
   );
 
   return (
-    <aside className="hidden sticky top-0 h-screen w-52 shrink-0 overflow-y-auto border-r border-black/10 theme-bg-page p-3 lg:flex lg:flex-col">
-      <Link href="/dashboard" className="mb-3 flex items-center gap-2">
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-black/5 theme-bg-surface shadow-sm">
+    <aside className="hidden sticky top-0 h-screen w-52 shrink-0 overflow-y-auto border-r border-black/10 theme-bg-page px-3 py-4 lg:flex lg:flex-col">
+      <Link href="/dashboard" className="mb-4 flex items-center gap-2">
+        <span className="flex h-8 w-8 items-center justify-center">
           <Image src="/tcf-mark.png" alt="" width={24} height={19} priority />
         </span>
         <span>
@@ -71,10 +71,10 @@ export function Sidebar({ userRole = "Student" }: SidebarProps) {
               key={`${item.label}-${item.href}`}
               href={item.href}
               className={cn(
-                "flex items-center rounded-md border px-2.5 py-1.5 text-sm transition",
+                "flex items-center rounded-md px-2.5 py-1.5 text-sm transition",
                 active
-                  ? "theme-border-primary theme-bg-primary-soft theme-text"
-                  : "border-transparent theme-text-soft hover:border-black/10 hover:bg-black/5 hover:theme-text",
+                  ? "theme-bg-primary font-medium theme-text-on-primary"
+                  : "theme-text-soft hover:bg-black/5 hover:theme-text",
               )}
             >
               {item.label}
@@ -83,9 +83,9 @@ export function Sidebar({ userRole = "Student" }: SidebarProps) {
         })}
       </nav>
 
-      <div className="mt-auto rounded-md border border-black/10 theme-bg-surface px-2.5 py-1.5">
+      <div className="mt-auto px-2.5 py-2">
         <p className="text-[10px] uppercase tracking-wider theme-text-muted">Role</p>
-        <div className="text-sm font-semibold theme-text">{userRole}</div>
+        <div className="text-sm font-medium theme-text">{userRole}</div>
       </div>
     </aside>
   );

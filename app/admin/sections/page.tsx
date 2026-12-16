@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ProtectedRoute } from "@/src/components/auth/ProtectedRoute";
 import { AppShell } from "@/src/components/layout/AppShell";
@@ -12,31 +12,19 @@ import { useNotifications } from "@/src/components/providers/NotificationProvide
 import { listSections, deleteSection } from "@/src/lib/api/sections.api";
 import { ApiError } from "@/src/lib/api/client";
 import type { Section } from "@/src/lib/types";
+import { invalidateQuery, queryKeys, useCachedQuery } from "@/src/lib/queryCache";
+import { TableSkeleton } from "@/src/components/ui/Skeleton";
 
 export default function AdminSectionsPage() {
   const router = useRouter();
   const { notify } = useNotifications();
-  const [sections, setSections] = useState<Section[]>([]);
+  const { data, loading, error } = useCachedQuery(queryKeys.sections, listSections);
+  const sections = data ?? [];
   const [query, setQuery] = useState("");
-  const [loading, setLoading] = useState(true);
-
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    try {
-      const sectionData = await listSections();
-      setSections(sectionData);
-    } catch (error) {
-      const message = error instanceof ApiError ? error.message : "Unable to load sections.";
-      notify("error", "Section load failed", message);
-    } finally {
-      setLoading(false);
-    }
-  }, [notify]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    void loadData();
-  }, [loadData]);
+    if (error) notify("error", "Section load failed", error instanceof ApiError ? error.message : "Unable to load sections.");
+  }, [error, notify]);
 
   const filteredSections = useMemo(() => {
     const value = query.trim().toLowerCase();
@@ -55,7 +43,7 @@ export default function AdminSectionsPage() {
     try {
       await deleteSection(id);
       notify("success", "Section deleted", "The section was removed successfully.");
-      loadData();
+      invalidateQuery(queryKeys.sections);
     } catch (error) {
       const message = error instanceof ApiError ? error.message : "Unable to delete section.";
       notify("error", "Deletion failed", message);
@@ -83,7 +71,7 @@ export default function AdminSectionsPage() {
       </Card>
 
       <Card>
-        {loading ? <div className="text-sm theme-text-muted">Loading sections...</div> : filteredSections.length === 0 ? (
+        {loading ? <TableSkeleton columns={4} /> : filteredSections.length === 0 ? (
           <div className="py-8 text-center">
             <h3 className="text-lg font-semibold theme-text">No sections found</h3>
             <p className="mt-2 text-sm theme-text-muted">There are currently no sections available.</p>

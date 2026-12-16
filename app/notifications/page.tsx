@@ -12,6 +12,7 @@ import { Card } from "@/src/components/ui/Card";
 import { GroupedOptions } from "@/src/components/ui/GroupedOptions";
 import { Input } from "@/src/components/ui/Input";
 import { PageHeader } from "@/src/components/ui/PageHeader";
+import { TableSkeleton } from "@/src/components/ui/Skeleton";
 import { SearchableMultiSelect } from "@/src/components/ui/SearchableMultiSelect";
 import { Select } from "@/src/components/ui/Select";
 import { ApiError } from "@/src/lib/api/client";
@@ -107,15 +108,13 @@ function InboxTab() {
       </div>
 
       {visible.length === 0 ? (
-        <p className="py-10 text-center text-sm theme-text-muted">
-          {loading ? "Loading notifications..." : unreadOnly ? "You have no unread notifications." : "You have no notifications yet."}
-        </p>
+        loading ? <TableSkeleton rows={4} columns={1} /> : <p className="py-10 text-center text-sm theme-text-muted">{unreadOnly ? "You have no unread notifications." : "You have no notifications yet."}</p>
       ) : (
         <ul className="space-y-2">
           {visible.map((item) => (
             <li
               key={item.id}
-              className={cn("rounded-lg border border-black/10 p-3", !item.isRead && "theme-bg-primary-tint")}
+              className={cn("border-b border-black/10 px-1 py-3 last:border-b-0", !item.isRead && "theme-bg-primary-tint")}
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
@@ -126,7 +125,7 @@ function InboxTab() {
                   </div>
                   <p className="mt-1.5 whitespace-pre-line text-sm theme-text-soft">{item.message}</p>
                   <p className="mt-2 text-xs theme-text-muted">
-                    {item.senderName} · {item.senderRole} · <span title={formatDateTime(item.createdAt)}>{formatRelativeTime(item.createdAt)}</span>
+                    {[item.senderName, item.senderRole, item.senderDetail].filter(Boolean).join(" · ")} · <span title={formatDateTime(item.createdAt)}>{formatRelativeTime(item.createdAt)}</span>
                   </p>
                 </div>
                 {!item.isRead ? (

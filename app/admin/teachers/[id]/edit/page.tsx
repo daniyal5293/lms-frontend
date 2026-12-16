@@ -11,6 +11,7 @@ import { PageHeader } from "@/src/components/ui/PageHeader";
 import { useNotifications } from "@/src/components/providers/NotificationProvider";
 import { getTeacherById, updateTeacher } from "@/src/lib/api/teachers.api";
 import { ApiError } from "@/src/lib/api/client";
+import { invalidateQuery, queryKeys } from "@/src/lib/queryCache";
 
 const initialState = {
   Fullname: "",
@@ -80,6 +81,7 @@ export default function EditTeacherPage() {
         salary: Number(form.Salary),
       });
       notify("success", "Teacher updated", "The teacher record was updated successfully.");
+      invalidateQuery(queryKeys.teachers);
       router.push(`/admin/teachers/${teacherId}`);
     } catch (error) {
       const message = error instanceof ApiError ? error.message : "Unable to update teacher.";
