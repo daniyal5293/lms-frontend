@@ -55,6 +55,12 @@ export type Teacher = {
   salary?: number | string | null;
   CNIC?: string | null;
   cnic?: string | null;
+  PhoneNumber?: string | null;
+  phoneNumber?: string | null;
+  WhatsAppNumber?: string | null;
+  whatsAppNumber?: string | null;
+  PhotoUrl?: string | null;
+  photoUrl?: string | null;
   DateOfBirth?: string | null;
   dateOfBirth?: string | null;
   HireDate?: string | null;
@@ -228,6 +234,12 @@ export type Student = {
   email?: string;
   PhoneNumber?: string;
   phoneNumber?: string;
+  WhatsAppNumber?: string;
+  whatsAppNumber?: string;
+  PhotoUrl?: string;
+  photoUrl?: string;
+  IsAlumni?: boolean;
+  isAlumni?: boolean;
   DateOfBirth?: string;
   dateOfBirth?: string;
   EnrollmentDate?: string;

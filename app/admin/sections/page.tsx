@@ -14,6 +14,8 @@ import { ApiError } from "@/src/lib/api/client";
 import type { Section } from "@/src/lib/types";
 import { invalidateQuery, queryKeys, useCachedQuery } from "@/src/lib/queryCache";
 import { TableSkeleton } from "@/src/components/ui/Skeleton";
+import { IconAction, IconActions } from "@/src/components/ui/IconAction";
+import { AccessGate } from "@/src/components/layout/ScreenAccess";
 
 export default function AdminSectionsPage() {
   const router = useRouter();
@@ -56,7 +58,7 @@ export default function AdminSectionsPage() {
         <PageHeader
         title="Sections"
         description="Manage academic sections, class levels, start dates, and status."
-        actions={<Button variant="primary" onClick={() => router.push("/admin/sections/new")}>Create Section</Button>}
+        actions={<AccessGate action="create"><Button variant="primary" onClick={() => router.push("/admin/sections/new")}>Create Section</Button></AccessGate>}
       />
 
       <Card className="mb-3">
@@ -102,11 +104,11 @@ export default function AdminSectionsPage() {
                       <td data-label="Start date" className="px-2.5 py-1.5 theme-text-soft">{startDate ? new Date(startDate).toLocaleString() : "Not provided"}</td>
                       <td data-label="Status" className="px-2.5 py-1.5 theme-text-soft">{isActive ? "Active" : "Inactive"}</td>
                       <td data-label="Actions" className="px-2.5 py-1.5">
-                        <div className="flex flex-wrap gap-2">
-                          <button type="button" onClick={() => router.push(`/admin/sections/${sectionId}`)} className="theme-text-primary underline underline-offset-4">View</button>
-                          <button type="button" onClick={() => router.push(`/admin/sections/${sectionId}/edit`)} className="theme-text-soft underline underline-offset-4">Edit</button>
-                          <button type="button" onClick={() => handleDelete(section)} className="text-red-700 underline underline-offset-4">Delete</button>
-                        </div>
+                        <IconActions>
+                          <IconAction label="View" icon="view" onClick={() => router.push(`/admin/sections/${sectionId}`)} />
+                          <IconAction label="Edit" icon="edit" onClick={() => router.push(`/admin/sections/${sectionId}/edit`)} />
+                          <IconAction label="Delete" icon="delete" tone="danger" onClick={() => handleDelete(section)} />
+                        </IconActions>
                       </td>
                     </tr>
                   );

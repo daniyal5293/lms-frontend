@@ -80,7 +80,7 @@ type InvoiceForm = ReturnType<typeof newInvoiceForm>;
 type FeeTypeForm = ReturnType<typeof newFeeTypeForm>;
 type FeeManagementTab = "categories" | "types" | "charged" | "generate" | "invoices" | "transactions" | "reports";
 
-const TABS = [["invoices", "Invoices"], ["generate", "Generate invoice"], ["charged", "Apply fee"], ["types", "Fee types"], ["categories", "Fee categories"], ["transactions", "Transactions"], ["reports", "Reports"]] as const;
+const TABS = [["invoices", "Challans"], ["generate", "Generate challan"], ["charged", "Apply fee"], ["types", "Fee types"], ["categories", "Fee categories"], ["transactions", "Transactions"], ["reports", "Reports"]] as const;
 
 export function FeeManagement() {
   const { notify } = useNotifications();
@@ -197,12 +197,12 @@ export function FeeManagement() {
   const handleFeeTypeSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const amount = Number(feeTypeForm.Amount);
-    if (!feeTypeForm.FeeCategoryId || !feeTypeForm.Name.trim() || !Number.isFinite(amount) || amount <= 0 || !feeTypeForm.Per || !feeTypeForm.AcademicTerm.trim() || !feeTypeForm.Currency.trim() || !feeTypeForm.ApplicableDate) {
+    if (!feeTypeForm.FeeCategoryId || !feeTypeForm.Name.trim() || !Number.isFinite(amount) || amount <= 0 || !feeTypeForm.Per || !feeTypeForm.Currency.trim() || !feeTypeForm.ApplicableDate) {
       notify("error", "Validation failed", "Complete all fee type fields with an amount above 0.");
       return;
     }
 
-    const payload: FeeTypePayload = { ...feeTypeForm, Name: feeTypeForm.Name.trim(), Amount: amount, AcademicTerm: feeTypeForm.AcademicTerm.trim(), Currency: feeTypeForm.Currency.trim().toUpperCase(), ApplicableDate: `${feeTypeForm.ApplicableDate}:00` };
+    const payload: FeeTypePayload = { ...feeTypeForm, Name: feeTypeForm.Name.trim(), Amount: amount, AcademicTerm: "", Currency: feeTypeForm.Currency.trim().toUpperCase(), ApplicableDate: `${feeTypeForm.ApplicableDate}:00` };
     setSubmitting(true);
     try {
       if (editingFeeTypeId) {
@@ -369,13 +369,13 @@ export function FeeManagement() {
     try {
       const { created, skipped } = await generateInvoicesBulk(payload);
       setSkippedFees(skipped);
-      notify(created.length > 0 ? "success" : "error", "Invoices generated", `${created.length} invoice${created.length === 1 ? "" : "s"} generated${skipped.length ? `, ${skipped.length} skipped` : ""}.`);
+      notify(created.length > 0 ? "success" : "error", "Challans generated", `${created.length} challan${created.length === 1 ? "" : "s"} generated${skipped.length ? `, ${skipped.length} skipped` : ""}.`);
       if (skipped.length === 0) {
         setInvoiceForm(newInvoiceForm());
         setPendingFees([]);
       }
     } catch (error) {
-      notify("error", "Invoice generation failed", error instanceof ApiError ? error.message : "Unable to generate the invoice.");
+      notify("error", "Challan generation failed", error instanceof ApiError ? error.message : "Unable to generate the challan.");
     } finally {
       setGeneratingInvoice(false);
     }
@@ -454,7 +454,6 @@ export function FeeManagement() {
                 <Select label="Per" value={feeTypeForm.Per} onChange={(event) => setFeeTypeForm((current) => ({ ...current, Per: event.target.value }))} disabled={submitting}><option value="month">Month</option><option value="year">Year</option><option value="one-time">One-time</option></Select>
               </div>
               <div className="grid gap-2.5 sm:grid-cols-2">
-                <Input label="Academic term" placeholder="Fall-2026" value={feeTypeForm.AcademicTerm} onChange={(event) => setFeeTypeForm((current) => ({ ...current, AcademicTerm: event.target.value }))} disabled={submitting} />
                 <Input label="Currency" placeholder="PKR" value={feeTypeForm.Currency} onChange={(event) => setFeeTypeForm((current) => ({ ...current, Currency: event.target.value }))} disabled={submitting} />
               </div>
               <Input label="Applicable date" type="datetime-local" value={feeTypeForm.ApplicableDate} onChange={(event) => setFeeTypeForm((current) => ({ ...current, ApplicableDate: event.target.value }))} disabled={submitting} />
@@ -521,7 +520,7 @@ export function FeeManagement() {
           </Card>
         </div> : null}
         {activeTab === "generate" ? <Card className="mt-3">
-          <h2 className="mb-2.5 text-lg font-semibold theme-text">Generate invoice</h2>
+          <h2 className="mb-2.5 text-lg font-semibold theme-text">Generate challan</h2>
           <form className="space-y-2.5" onSubmit={handleGenerateInvoice} noValidate>
             <div className="grid gap-2.5 md:grid-cols-2 lg:grid-cols-4">
               <Select label="Target type" value={invoiceTargetMode} onChange={(event) => {
@@ -573,7 +572,7 @@ export function FeeManagement() {
               {invoiceTargetMode === "student" && !invoiceForm.StudentId ? <p className="text-sm theme-text-muted">Select a student to see pending fees.</p> : invoiceTargetMode === "section" && !invoiceForm.SectionId ? <p className="text-sm theme-text-muted">Select a section to see its charged fees.</p> : pendingFeesLoading || sectionFeesLoading ? <p className="text-sm theme-text-muted">Loading charged fees...</p> : invoiceSelectableFees.length === 0 ? <p className="text-sm theme-text-muted">No charged fees are available for the selected target.</p> : <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{invoiceSelectableFees.map((fee) => { const id = applicableFeeId(fee); const feeType = feeTypes.find((item) => comparableId(feeTypeName(item)) === comparableId(applicableFeeName(fee))) ?? applicableFeeType(fee); const typeId = applicableFeeTypeId(fee) || feeTypeId(feeType ?? {}); return <label key={id || `${typeId}-${applicableFeeName(fee)}`} className="flex items-center gap-3 rounded-lg border border-black/10 theme-bg-input p-3 text-sm theme-text"><input type="checkbox" checked={invoiceForm.FeeTypeIds.includes(typeId)} disabled={!typeId} onChange={(event) => setInvoiceForm((current) => ({ ...current, FeeTypeIds: event.target.checked ? [...current.FeeTypeIds, typeId] : current.FeeTypeIds.filter((item) => item !== typeId) }))} />{applicableFeeName(fee, feeType)} - {applicableFeeAmount(fee, feeType)} {feeType?.Currency ?? feeType?.currency ?? "PKR"}</label>; })}</div>}
             </fieldset>
             {skippedFees.length > 0 ? <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-800"><p className="mb-1 font-medium">{skippedFees.length} skipped</p><ul className="space-y-0.5">{skippedFees.map((item) => <li key={`${item.studentId}-${item.fee}`}>{item.student}, {item.fee}: {item.reason}</li>)}</ul></div> : null}
-            <div className="flex justify-end"><Button type="submit" loading={generatingInvoice}>{generatingInvoice ? "Generating..." : "Generate invoice"}</Button></div>
+            <div className="flex justify-end"><Button type="submit" loading={generatingInvoice}>{generatingInvoice ? "Generating..." : "Generate challan"}</Button></div>
           </form>
         </Card> : null}
         {activeTab === "invoices" ? <InvoicesTab sections={sectionOptions} /> : null}

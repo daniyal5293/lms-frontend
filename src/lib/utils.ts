@@ -133,6 +133,29 @@ export function isStudentOnly(user: User | null | undefined) {
   return Boolean(user?.Roles.length) && user!.Roles.every((role) => role === "Student");
 }
 
+const PHONE_DIGITS = 10;
+
+function phoneDigits(value: string) {
+  let digits = value.replace(/\D/g, "");
+  if (digits.startsWith("92")) digits = digits.slice(2);
+  if (digits.startsWith("0")) digits = digits.slice(1);
+  return digits.slice(0, PHONE_DIGITS);
+}
+
+/** Shows a Pakistan mobile number as (+92) 300-1234567 while the user types. */
+export function formatPakistanPhone(value: string) {
+  const digits = phoneDigits(value);
+  if (!digits) return "";
+  if (digits.length <= 3) return `(+92) ${digits}`;
+  return `(+92) ${digits.slice(0, 3)}-${digits.slice(3)}`;
+}
+
+/** API value: +92 and 10 digits, or an empty string when the input is incomplete. */
+export function toStoredPhone(value: string) {
+  const digits = phoneDigits(value);
+  return digits.length === PHONE_DIGITS ? `+92${digits}` : "";
+}
+
 export function getInitials(name?: string | null) {
   if (!name) return "U";
 

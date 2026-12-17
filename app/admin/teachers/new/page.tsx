@@ -13,11 +13,17 @@ import { useNotifications } from "@/src/components/providers/NotificationProvide
 import { createTeacher } from "@/src/lib/api/teachers.api";
 import { ApiError } from "@/src/lib/api/client";
 import { invalidateQuery, queryKeys } from "@/src/lib/queryCache";
+import { formatCnic } from "@/src/components/admin/StudentForm";
+import { ProfilePhotoField } from "@/src/components/ui/ProfilePhotoField";
+import { formatPakistanPhone, toStoredPhone } from "@/src/lib/utils";
 
 const initialState = {
   email: "",
   fullName: "",
   cnic: "",
+  phoneNumber: "",
+  whatsAppNumber: "",
+  photoUrl: "",
   qualification: "",
   identificationNumber: "",
   departmentId: "",
@@ -39,7 +45,9 @@ export default function NewTeacherPage() {
     if (!form.fullName.trim()) nextErrors.fullName = "Full name is required.";
     if (!form.email.trim()) nextErrors.email = "Email is required.";
     else if (!/\S+@\S+\.\S+/.test(form.email)) nextErrors.email = "Enter a valid email.";
-    if (!form.cnic.trim()) nextErrors.cnic = "CNIC is required.";
+    if (!/^\d{5}-\d{7}-\d$/.test(form.cnic.trim())) nextErrors.cnic = "Use the format 12345-1234567-1.";
+    if (!toStoredPhone(form.phoneNumber)) nextErrors.phoneNumber = "Use (+92) 300-1234567.";
+    if (!toStoredPhone(form.whatsAppNumber)) nextErrors.whatsAppNumber = "Use (+92) 300-1234567.";
     if (!form.qualification.trim()) nextErrors.qualification = "Qualification is required.";
     if (!form.identificationNumber.trim()) nextErrors.identificationNumber = "Employee ID is required.";
     if (!form.departmentId) nextErrors.departmentId = "Department is required.";
@@ -63,6 +71,9 @@ export default function NewTeacherPage() {
         email: form.email.trim(),
         fullName: form.fullName.trim(),
         cnic: form.cnic.trim(),
+        phoneNumber: toStoredPhone(form.phoneNumber),
+        whatsAppNumber: toStoredPhone(form.whatsAppNumber),
+        photoUrl: form.photoUrl || null,
         qualification: form.qualification.trim(),
         identificationNumber: form.identificationNumber.trim(),
         departmentId: form.departmentId,
@@ -92,7 +103,10 @@ export default function NewTeacherPage() {
           <div className="grid gap-3 md:grid-cols-2">
             <Input label="Full name" value={form.fullName} onChange={(event) => setForm((current) => ({ ...current, fullName: event.target.value }))} error={errors.fullName} />
             <Input label="Email" type="email" value={form.email} onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))} error={errors.email} />
-            <Input label="CNIC" value={form.cnic} onChange={(event) => setForm((current) => ({ ...current, cnic: event.target.value }))} error={errors.cnic} />
+            <Input label="CNIC" inputMode="numeric" placeholder="12345-1234567-1" maxLength={15} value={form.cnic} onChange={(event) => setForm((current) => ({ ...current, cnic: formatCnic(event.target.value) }))} error={errors.cnic} />
+            <Input label="Phone number" placeholder="(+92) 300-1234567" value={form.phoneNumber} onChange={(event) => setForm((current) => ({ ...current, phoneNumber: formatPakistanPhone(event.target.value) }))} error={errors.phoneNumber} />
+            <Input label="WhatsApp number" placeholder="(+92) 300-1234567" value={form.whatsAppNumber} onChange={(event) => setForm((current) => ({ ...current, whatsAppNumber: formatPakistanPhone(event.target.value) }))} error={errors.whatsAppNumber} />
+            <ProfilePhotoField value={form.photoUrl} onChange={(url) => setForm((current) => ({ ...current, photoUrl: url }))} />
             <Input label="Qualification" value={form.qualification} onChange={(event) => setForm((current) => ({ ...current, qualification: event.target.value }))} error={errors.qualification} />
             <Input label="Employee identification number" value={form.identificationNumber} onChange={(event) => setForm((current) => ({ ...current, identificationNumber: event.target.value }))} error={errors.identificationNumber} />
             <DepartmentSelect value={form.departmentId} onChange={(departmentId) => setForm((current) => ({ ...current, departmentId }))} error={errors.departmentId} />

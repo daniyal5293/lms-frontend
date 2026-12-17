@@ -29,7 +29,7 @@ function Line({ label, value }: { label: string; value: string }) {
 function InvoiceDocument({ invoice }: { invoice: InvoiceRow }) {
   const { currency } = invoice;
   return (
-    <Document title={`Invoice ${invoice.invoiceNum}`} author="TCF Campus">
+    <Document title={`Challan ${invoice.invoiceNum}`} author="TCF Campus">
       <Page size="A4" style={styles.page}>
         <View style={styles.header}>
           <View>
@@ -37,7 +37,7 @@ function InvoiceDocument({ invoice }: { invoice: InvoiceRow }) {
             <Text style={styles.muted}>Student invoice</Text>
           </View>
           <View>
-            <Text style={styles.title}>Invoice</Text>
+            <Text style={styles.title}>Challan</Text>
             <Text style={styles.muted}>{invoice.invoiceNum}</Text>
           </View>
         </View>
@@ -94,14 +94,14 @@ function ReceiptDocument({ receipt }: { receipt: Receipt }) {
           </View>
           <View>
             <Text>Date: {new Date(transaction.paidAt).toLocaleDateString()}</Text>
-            <Text>Invoice: {transaction.invoiceNum}</Text>
+            <Text>Challan: {transaction.invoiceNum}</Text>
             <Text>For: {receipt.period}</Text>
           </View>
         </View>
         <Line label={transaction.feeTypeName} value={money(transaction.amount, currency)} />
         <Line label="Payment mode" value={paymentModeLabel(transaction.mode)} />
         <Line label="Reference" value={transaction.transactionReference} />
-        <Line label="Invoice total" value={money(receipt.invoiceNet, currency)} />
+        <Line label="Challan total" value={money(receipt.invoiceNet, currency)} />
         <Line label="Total paid to date" value={money(receipt.invoicePaid, currency)} />
         <View style={styles.total}>
           <Text>Balance due</Text>

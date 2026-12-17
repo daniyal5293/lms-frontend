@@ -12,7 +12,7 @@ import { loginUser } from "@/src/lib/api/auth.api";
 import { ApiError } from "@/src/lib/api/client";
 import { isStudentOnly } from "@/src/lib/utils";
 
-const initialValues = { email: "", password: "" };
+const initialValues = { identifier: "", password: "" };
 
 export default function LoginPage() {
   const router = useRouter();
@@ -25,10 +25,8 @@ export default function LoginPage() {
   const validate = () => {
     const nextErrors: Partial<typeof initialValues> = {};
 
-    if (!form.email.trim()) {
-      nextErrors.email = "Email is required.";
-    } else if (!/\S+@\S+\.\S+/.test(form.email)) {
-      nextErrors.email = "Enter a valid email address.";
+    if (!form.identifier.trim()) {
+      nextErrors.identifier = "Enter your ID.";
     }
 
     if (!form.password) {
@@ -46,7 +44,7 @@ export default function LoginPage() {
     setSubmitting(true);
 
     try {
-      const response = await loginUser(form.email.trim(), form.password);
+      const response = await loginUser(form.identifier.trim(), form.password);
       login(response.User, response.AccessToken);
       notify("success", "Welcome back", `Signed in as ${response.User.FullName}.`);
       router.push(isStudentOnly(response.User) ? "/apk" : "/dashboard");
@@ -63,17 +61,16 @@ export default function LoginPage() {
   };
 
   return (
-    <AuthShell title="Welcome back" subtitle="Sign in to continue to your TCF Campus dashboard.">
+    <AuthShell title="Welcome back" subtitle="Students and teachers sign in with their ID. Staff email still works.">
         <form onSubmit={onSubmit} className="space-y-5" noValidate>
           <Input
-            label="Email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            value={form.email}
-            onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))}
-            error={errors.email}
-            placeholder="name@tcf.org.pk"
+            label="ID"
+            name="identifier"
+            autoComplete="username"
+            value={form.identifier}
+            onChange={(event) => setForm((current) => ({ ...current, identifier: event.target.value }))}
+            error={errors.identifier}
+            placeholder="Student code, teacher ID, or email"
           />
 
           <Input

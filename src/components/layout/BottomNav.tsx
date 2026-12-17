@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { isNavActive, primaryNavFor, NavIcon } from "@/src/components/layout/navigation";
+import { isNavActive, NavIcon } from "@/src/components/layout/navigation";
+import { useScreenAccess } from "@/src/components/layout/ScreenAccess";
 import { cn } from "@/src/lib/utils";
-import type { Role } from "@/src/lib/types";
 
-export function BottomNav({ role }: { role: Role }) {
+export function BottomNav() {
   const pathname = usePathname() ?? "";
-  const items = primaryNavFor(role);
+  const { primaryItems: items } = useScreenAccess();
 
   return (
     <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border)] bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">

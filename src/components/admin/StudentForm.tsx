@@ -10,13 +10,16 @@ import { Select } from "@/src/components/ui/Select";
 import { listSections } from "@/src/lib/api/sections.api";
 import type { CreateStudentPayload } from "@/src/lib/api/students.api";
 import type { Section } from "@/src/lib/types";
-import { formatSectionShort } from "@/src/lib/utils";
+import { ProfilePhotoField } from "@/src/components/ui/ProfilePhotoField";
+import { formatPakistanPhone, formatSectionShort, toStoredPhone } from "@/src/lib/utils";
 
 export type StudentFormValues = {
   fullName: string;
   email: string;
   studentCode: string;
   phoneNumber: string;
+  whatsAppNumber: string;
+  photoUrl: string;
   fatherName: string;
   gender: string;
   majorSubject: string;
@@ -34,6 +37,8 @@ export const emptyStudentForm: StudentFormValues = {
   email: "",
   studentCode: "",
   phoneNumber: "",
+  whatsAppNumber: "",
+  photoUrl: "",
   fatherName: "",
   gender: "",
   majorSubject: "",
@@ -67,8 +72,8 @@ export function validateStudentForm(values: StudentFormValues): Errors {
   else if (!/\S+@\S+\.\S+/.test(values.email)) errors.email = "Enter a valid email.";
   if (!values.studentCode.trim()) errors.studentCode = "Student code is required.";
   else if (!/^\d{1,10}$/.test(values.studentCode.trim())) errors.studentCode = "Use digits only, up to 10.";
-  if (!values.phoneNumber.trim()) errors.phoneNumber = "Phone number is required.";
-  else if (!/^\+?[0-9][0-9\- ]{8,14}[0-9]$/.test(values.phoneNumber.trim())) errors.phoneNumber = "Enter a valid phone number, e.g. 0300-1234567.";
+  if (!toStoredPhone(values.phoneNumber)) errors.phoneNumber = "Use (+92) 300-1234567.";
+  if (!toStoredPhone(values.whatsAppNumber)) errors.whatsAppNumber = "Use (+92) 300-1234567.";
   if (!values.fatherName.trim()) errors.fatherName = "Father's name is required.";
   if (!values.gender) errors.gender = "Gender is required.";
   if (!values.majorSubject.trim()) errors.majorSubject = "Major subject is required.";
@@ -87,7 +92,9 @@ export function toStudentPayload(values: StudentFormValues): CreateStudentPayloa
     fullName: values.fullName.trim(),
     email: values.email.trim(),
     studentCode: values.studentCode.trim(),
-    phoneNumber: values.phoneNumber.trim(),
+    phoneNumber: toStoredPhone(values.phoneNumber),
+    whatsAppNumber: toStoredPhone(values.whatsAppNumber),
+    photoUrl: values.photoUrl,
     fatherName: values.fatherName.trim(),
     gender: values.gender,
     majorSubject: values.majorSubject.trim(),
@@ -160,7 +167,7 @@ export function StudentForm({
     event.preventDefault();
     const nextErrors = validateStudentForm(form);
     setTouched({
-      fullName: true, email: true, studentCode: true, phoneNumber: true, fatherName: true, gender: true,
+      fullName: true, email: true, studentCode: true, phoneNumber: true, whatsAppNumber: true, fatherName: true, gender: true,
       majorSubject: true, cohortId: true, campusId: true, departmentId: true, sectionId: true,
       dateOfBirth: true, enrollmentDate: true, cnic: true,
     });
@@ -196,7 +203,9 @@ export function StudentForm({
         <legend className="mb-1 text-sm font-semibold uppercase tracking-wide theme-text-primary">Contact</legend>
         <div className="grid gap-3 md:grid-cols-2">
           <Input label="Email" type="email" value={form.email} onBlur={touch("email")} onChange={(event) => set("email")(event.target.value)} error={errors.email} />
-          <Input label="Phone number" type="tel" placeholder="0300-1234567" value={form.phoneNumber} onBlur={touch("phoneNumber")} onChange={(event) => set("phoneNumber")(event.target.value)} error={errors.phoneNumber} />
+          <Input label="Phone number" type="tel" placeholder="(+92) 300-1234567" value={form.phoneNumber} onBlur={touch("phoneNumber")} onChange={(event) => set("phoneNumber")(formatPakistanPhone(event.target.value))} error={errors.phoneNumber} />
+          <Input label="WhatsApp number" type="tel" placeholder="(+92) 300-1234567" value={form.whatsAppNumber} onBlur={touch("whatsAppNumber")} onChange={(event) => set("whatsAppNumber")(formatPakistanPhone(event.target.value))} error={errors.whatsAppNumber} />
+          <ProfilePhotoField value={form.photoUrl} onChange={(url) => set("photoUrl")(url)} />
         </div>
       </fieldset>
 

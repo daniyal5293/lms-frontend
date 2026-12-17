@@ -77,7 +77,7 @@ export function TransactionsTab() {
     <Card>
       <div className="mb-2.5 grid grid-cols-2 gap-2 lg:grid-cols-4">
         <div className="col-span-2 lg:col-span-1">
-          <Input label="Search" placeholder="Student, invoice or reference" value={filters.search} onChange={setFilter("search")} />
+          <Input label="Search" placeholder="Student, challan or reference" value={filters.search} onChange={setFilter("search")} />
         </div>
         <Input label="From" type="date" value={filters.from} onChange={setFilter("from")} />
         <Input label="To" type="date" value={filters.to} onChange={setFilter("to")} />
@@ -92,7 +92,7 @@ export function TransactionsTab() {
           <table className="min-w-full text-left text-xs">
             <thead className="border-b border-black/10 theme-text-muted">
               <tr>
-                {["Date", "Student", "Invoice", "Fee", "Amount", "Mode", "Reference", "Recorded by", ""].map((head) => <th key={head} className="whitespace-nowrap px-2 py-1.5 font-medium">{head}</th>)}
+                {["Date", "Student", "Challan", "Fee", "Amount", "Mode", "Reference", "Recorded by", ""].map((head) => <th key={head} className="whitespace-nowrap px-2 py-1.5 font-medium">{head}</th>)}
               </tr>
             </thead>
             <tbody>

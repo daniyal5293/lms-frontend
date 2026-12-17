@@ -48,7 +48,9 @@ export const navigationByRole: Record<Role, NavItem[]> = {
   ],
   HOD: [
     { label: "Dashboard", href: "/dashboard", icon: "dashboard" },
-    { label: "HOD Area", href: "/hod", icon: "hod" },
+    { label: "Teacher Mapping", href: "/hod", icon: "hod" },
+    { label: "Exam types", href: "/hod/exam-types", icon: "exams" },
+    { label: "Alumni", href: "/hod/alumni", icon: "students" },
     { label: "Fee Management", href: "/hod/fee-management", icon: "fees" },
     { label: "Notifications", href: "/notifications", icon: "notifications" },
   ],

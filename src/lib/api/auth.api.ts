@@ -66,7 +66,7 @@ export async function loginUser(email: string, password: string) {
   clearAuthSession();
   const payload = await apiFetch<RawAuthResponse>("/api/auth/login", {
     method: "POST",
-    body: JSON.stringify({ Email: email.trim(), Password: password }),
+    body: JSON.stringify({ Identifier: email.trim(), Password: password }),
   });
   const response = normalizeAuthResponse(payload);
 
@@ -81,10 +81,17 @@ export async function registerUser(email: string, password: string, fullName: st
   });
 }
 
-export async function sendPasswordResetCode(email: string) {
-  return apiFetch<{ message?: string }>("/api/auth/send-reset-code", {
+export async function sendPasswordResetLink(email: string) {
+  return apiFetch<{ message?: string }>("/api/auth/send-reset-link", {
     method: "POST",
     body: JSON.stringify({ email: email.trim() }),
+  });
+}
+
+export async function resetPasswordWithToken(email: string, token: string, newPassword: string) {
+  return apiFetch<{ message?: string }>("/api/auth/reset-password", {
+    method: "POST",
+    body: JSON.stringify({ email: email.trim(), token, NewPassword: newPassword }),
   });
 }
 

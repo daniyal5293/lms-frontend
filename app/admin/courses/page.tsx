@@ -14,6 +14,8 @@ import { ApiError } from "@/src/lib/api/client";
 import type { Course } from "@/src/lib/types";
 import { invalidateQuery, queryKeys, useCachedQuery } from "@/src/lib/queryCache";
 import { TableSkeleton } from "@/src/components/ui/Skeleton";
+import { IconAction, IconActions } from "@/src/components/ui/IconAction";
+import { AccessGate } from "@/src/components/layout/ScreenAccess";
 
 const getCourseId = (course: Course) => course.Id ?? course.id ?? course.courseId ?? course.course_id ?? "";
 
@@ -59,7 +61,7 @@ export default function AdminCoursesPage() {
         <PageHeader
         title="Courses"
         description="Manage academic offerings and curriculum details."
-        actions={<Button variant="primary" onClick={() => router.push("/admin/courses/new")}>Create Course</Button>}
+        actions={<AccessGate action="create"><Button variant="primary" onClick={() => router.push("/admin/courses/new")}>Create Course</Button></AccessGate>}
       />
 
       <Card className="mb-3">
@@ -99,11 +101,11 @@ export default function AdminCoursesPage() {
                     <td data-label="Credits" className="px-2.5 py-1.5 theme-text-soft">{course.Credits}</td>
                     <td data-label="Description" className="px-2.5 py-1.5 theme-text-soft max-w-md">{course.Description ?? "No description provided."}</td>
                     <td data-label="Actions" className="px-2.5 py-1.5">
-                      <div className="flex flex-wrap gap-2">
-                        <button type="button" disabled={!getCourseId(course)} onClick={() => router.push(`/admin/courses/${getCourseId(course)}`)} className="theme-text-primary underline underline-offset-4 disabled:cursor-not-allowed disabled:opacity-50">View</button>
-                        <button type="button" disabled={!getCourseId(course)} onClick={() => router.push(`/admin/courses/${getCourseId(course)}/edit`)} className="theme-text-soft underline underline-offset-4 disabled:cursor-not-allowed disabled:opacity-50">Edit</button>
-                        <button type="button" onClick={() => handleDelete(course)} className="text-red-700 underline underline-offset-4">Delete</button>
-                      </div>
+                      <IconActions>
+                        <IconAction label="View" icon="view" disabled={!getCourseId(course)} onClick={() => router.push(`/admin/courses/${getCourseId(course)}`)} />
+                        <IconAction label="Edit" icon="edit" disabled={!getCourseId(course)} onClick={() => router.push(`/admin/courses/${getCourseId(course)}/edit`)} />
+                        <IconAction label="Delete" icon="delete" tone="danger" onClick={() => handleDelete(course)} />
+                      </IconActions>
                     </td>
                   </tr>
                 ))}

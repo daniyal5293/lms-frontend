@@ -6,7 +6,7 @@ import { ProtectedRoute } from "@/src/components/auth/ProtectedRoute";
 import { AppShell } from "@/src/components/layout/AppShell";
 import { useNotifications } from "@/src/components/providers/NotificationProvider";
 import { ApiError } from "@/src/lib/api/client";
-import { deleteStudent, exportStudents, listStudents, setStudentStatus } from "@/src/lib/api/students.api";
+import { deleteStudent, exportStudents, listStudents, moveClassUp as moveClassUpRequest, setStudentStatus } from "@/src/lib/api/students.api";
 import type { Student } from "@/src/lib/types";
 import { Badge } from "@/src/components/ui/Badge";
 import { Button } from "@/src/components/ui/Button";
@@ -15,8 +15,10 @@ import { Input } from "@/src/components/ui/Input";
 import { PageHeader } from "@/src/components/ui/PageHeader";
 import { Select } from "@/src/components/ui/Select";
 import { studentSectionLabel } from "@/src/lib/utils";
-import { queryKeys, useCachedQuery } from "@/src/lib/queryCache";
+import { invalidateQuery, queryKeys, useCachedQuery } from "@/src/lib/queryCache";
 import { TableSkeleton } from "@/src/components/ui/Skeleton";
+import { IconAction, IconActions } from "@/src/components/ui/IconAction";
+import { AccessGate } from "@/src/components/layout/ScreenAccess";
 
 const studentId = (student: Student) => student.Id ?? student.id ?? student.StudentId ?? student.studentId ?? student.student_id ?? "";
 const studentName = (student: Student) => student.FullName ?? student.fullName ?? "Unnamed student";
@@ -71,6 +73,17 @@ export default function StudentsPage() {
     }
   };
 
+  const moveClassUp = async () => {
+    if (!window.confirm("Move every XI student into the matching XII section, and mark every XII student as alumni? Alumni can no longer sign in.")) return;
+    try {
+      const result = await moveClassUpRequest();
+      notify("success", "Class move complete", `${result.moved.length} moved to XII, ${result.alumni.length} marked alumni${result.skipped.length ? `, ${result.skipped.length} skipped` : ""}.`);
+      invalidateQuery(queryKeys.students);
+    } catch (error) {
+      notify("error", "Class move failed", error instanceof ApiError ? error.message : "Unable to move the class.");
+    }
+  };
+
   const handleExport = async () => {
     try {
       const file = await exportStudents();
@@ -91,7 +104,7 @@ export default function StudentsPage() {
         <PageHeader
           title="Students"
           description="Manage student accounts, cohorts, campuses and enrollment."
-          actions={<div className="flex gap-2"><Button variant="secondary" onClick={handleExport}>Export Excel</Button><Button onClick={() => router.push("/admin/students/new")}>Add Student</Button></div>}
+          actions={<div className="flex gap-2"><Button variant="ghost" onClick={() => void moveClassUp()}>Move class up</Button><Button variant="secondary" onClick={handleExport}>Export Excel</Button><AccessGate action="create"><Button onClick={() => router.push("/admin/students/new")}>Add Student</Button></AccessGate></div>}
         />
         <Card className="mb-3">
           <div className="grid gap-2.5 md:grid-cols-[minmax(0,28rem)_12rem]">
@@ -138,14 +151,12 @@ export default function StudentsPage() {
                         <td data-label="Section" className="px-2.5 py-1.5"><Badge tone="info">{studentSectionLabel(student)}</Badge></td>
                         <td data-label="Status" className="px-2.5 py-1.5"><Badge tone={active ? "success" : "danger"}>{active ? "Active" : "Inactive"}</Badge></td>
                         <td data-label="Actions" className="px-2.5 py-1.5">
-                          <div className="flex flex-wrap gap-3">
-                            <button type="button" className="theme-text-primary underline underline-offset-4" onClick={() => router.push(`/admin/students/${id}`)}>View</button>
-                            <button type="button" className="theme-text-soft underline underline-offset-4" onClick={() => router.push(`/admin/students/${id}/edit`)}>Edit</button>
-                            <button type="button" className={active ? "text-amber-600 underline underline-offset-4" : "text-emerald-700 underline underline-offset-4"} onClick={() => void handleToggleStatus(student)}>
-                              {active ? "Deactivate" : "Activate"}
-                            </button>
-                            <button type="button" className="text-red-600 underline underline-offset-4" onClick={() => void handleDelete(student)}>Delete</button>
-                          </div>
+                          <IconActions>
+                            <IconAction label="View" icon="view" onClick={() => router.push(`/admin/students/${id}`)} />
+                            <IconAction label="Edit" icon="edit" onClick={() => router.push(`/admin/students/${id}/edit`)} />
+                            <IconAction label={active ? "Deactivate" : "Activate"} icon={active ? "deactivate" : "activate"} tone={active ? "warning" : "default"} onClick={() => void handleToggleStatus(student)} />
+                            <IconAction label="Delete" icon="delete" tone="danger" onClick={() => void handleDelete(student)} />
+                          </IconActions>
                         </td>
                       </tr>
                     );

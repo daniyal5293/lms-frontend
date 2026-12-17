@@ -3,13 +3,16 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { isNavActive, navItemsFor, NavIcon } from "@/src/components/layout/navigation";
+import { isNavActive, NavIcon } from "@/src/components/layout/navigation";
+import { useScreenAccess } from "@/src/components/layout/ScreenAccess";
 import { cn } from "@/src/lib/utils";
-import type { Role } from "@/src/lib/types";
+import { useAuth } from "@/src/components/providers/AuthProvider";
 
-export function Sidebar({ userRole = "Student" }: { userRole?: Role }) {
+export function Sidebar() {
   const pathname = usePathname() ?? "";
-  const items = navItemsFor(userRole);
+  const { user } = useAuth();
+  const { items } = useScreenAccess();
+  const userRole = user?.Roles?.[0] ?? "Student";
 
   return (
     <aside className="hidden sticky top-0 h-screen w-56 shrink-0 overflow-y-auto border-r border-[var(--border)] bg-white px-3 py-4 lg:flex lg:flex-col">

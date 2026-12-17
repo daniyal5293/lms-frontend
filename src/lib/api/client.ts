@@ -80,7 +80,7 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
   const token = getStoredAccessToken();
   const isLoginRequest = path === "/api/auth/login";
   const isRegisterRequest = path === "/api/auth/register";
-  const isPasswordResetRequest = path === "/api/auth/send-reset-code" || path === "/api/auth/verify-and-reset";
+  const isPasswordResetRequest = path === "/api/auth/send-reset-code" || path === "/api/auth/verify-and-reset" || path === "/api/auth/send-reset-link" || path === "/api/auth/reset-password";
   const isLogoutRequest = path === "/api/auth/logout";
   const shouldAttachToken = !isLoginRequest && !isRegisterRequest && !isPasswordResetRequest;
   const shouldRefreshOnUnauthorized = !isLoginRequest && !isRegisterRequest && !isPasswordResetRequest && !isLogoutRequest;

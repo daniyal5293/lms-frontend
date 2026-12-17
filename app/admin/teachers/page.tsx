@@ -17,6 +17,8 @@ import type { Teacher } from "@/src/lib/types";
 import { formatDate, shortProgramName } from "@/src/lib/utils";
 import { invalidateQuery, queryKeys, useCachedQuery } from "@/src/lib/queryCache";
 import { TableSkeleton } from "@/src/components/ui/Skeleton";
+import { IconAction, IconActions } from "@/src/components/ui/IconAction";
+import { AccessGate } from "@/src/components/layout/ScreenAccess";
 
 const teacherName = (teacher: Teacher) => teacher.Fullname ?? teacher.FullName ?? teacher.fullname ?? "Unknown";
 const isHod = (teacher: Teacher) => (teacher.Role ?? teacher.role ?? "").toUpperCase() === "HOD";
@@ -51,6 +53,7 @@ export default function AdminTeachersPage() {
   const teachers = data ?? [];
   const [query, setQuery] = useState("");
   const [detailsTeacher, setDetailsTeacher] = useState<Teacher | null>(null);
+  const [appointOpen, setAppointOpen] = useState(false);
   const detailGroups = useMemo(() => (detailsTeacher ? groupAssignments(detailsTeacher) : []), [detailsTeacher]);
 
   useEffect(() => {
@@ -59,9 +62,7 @@ export default function AdminTeachersPage() {
 
   const filteredTeachers = useMemo(() => {
     const value = query.trim().toLowerCase();
-    if (!value) return teachers;
-
-    return teachers.filter((teacher) => {
+    const list = !value ? teachers : teachers.filter((teacher) => {
       const fullName = `${teacher.Fullname ?? teacher.FullName ?? teacher.fullname ?? ""}`.toLowerCase();
       const email = (teacher.Email ?? teacher.email ?? "").toLowerCase();
       const department = (teacher.Department ?? teacher.department ?? "").toLowerCase();
@@ -75,6 +76,7 @@ export default function AdminTeachersPage() {
         sections.includes(value)
       );
     });
+    return [...list].sort((a, b) => Number(isHod(b)) - Number(isHod(a)));
   }, [query, teachers]);
 
   const handleDelete = async (teacher: Teacher) => {
@@ -108,35 +110,16 @@ export default function AdminTeachersPage() {
     }
   };
 
-  const handlePromote = async (teacher: Teacher) => {
+  const appoint = async (teacher: Teacher, promote: boolean) => {
     const id = teacher.Id ?? teacher.id ?? teacher.teacher_id;
     if (!id) return;
-    const confirmed = window.confirm(`Promote ${teacher.Fullname ?? teacher.FullName ?? teacher.fullname ?? "this teacher"} to HOD?`);
-    if (!confirmed) return;
-
     try {
-      await promoteTeacher(id);
-      notify("success", "Teacher promoted", "Teacher was promoted to HOD.");
+      if (promote) await promoteTeacher(id);
+      else await demoteTeacher(id);
+      notify("success", promote ? "HOD appointed" : "HOD removed", promote ? `${teacherName(teacher)} is now HOD.` : `${teacherName(teacher)} is a teacher again.`);
       invalidateQuery(queryKeys.teachers);
     } catch (error) {
-      const message = error instanceof ApiError ? error.message : "Unable to promote teacher.";
-      notify("error", "Promotion failed", message);
-    }
-  };
-
-  const handleDemote = async (teacher: Teacher) => {
-    const id = teacher.Id ?? teacher.id ?? teacher.teacher_id;
-    if (!id) return;
-    const confirmed = window.confirm(`Demote ${teacher.Fullname ?? teacher.FullName ?? teacher.fullname ?? "this teacher"} from HOD back to Teacher?`);
-    if (!confirmed) return;
-
-    try {
-      await demoteTeacher(id);
-      notify("success", "Teacher demoted", "The teacher role was updated.");
-      invalidateQuery(queryKeys.teachers);
-    } catch (error) {
-      const message = error instanceof ApiError ? error.message : "Unable to demote teacher.";
-      notify("error", "Demotion failed", message);
+      notify("error", "Could not update HOD", error instanceof ApiError ? error.message : "Please try again.");
     }
   };
 
@@ -147,7 +130,10 @@ export default function AdminTeachersPage() {
         title="Teachers"
         description="Manage academic staff and their employment records."
         actions={
-          <Button variant="primary" onClick={() => router.push("/admin/teachers/new")}>Add Teacher</Button>
+          <div className="flex gap-2">
+            <Button variant="secondary" onClick={() => setAppointOpen(true)}>Appoint HOD</Button>
+            <AccessGate action="create"><Button variant="primary" onClick={() => router.push("/admin/teachers/new")}>Add Teacher</Button></AccessGate>
+          </div>
         }
       />
 
@@ -189,7 +175,7 @@ export default function AdminTeachersPage() {
                   const courses = teacher.AssignedCourses ?? teacher.assignedCourses ?? [];
                   const sections = teacher.AssignedSections ?? teacher.assignedSections ?? [];
                   return (
-                  <tr key={teacher.Id ?? teacher.id ?? teacher.teacher_id ?? `${teacher.Email}-${teacher.Fullname ?? teacher.FullName ?? teacher.fullname}`} className="border-b border-black/5">
+                  <tr key={teacher.Id ?? teacher.id ?? teacher.teacher_id ?? `${teacher.Email}-${teacher.Fullname ?? teacher.FullName ?? teacher.fullname}`} className={isHod(teacher) ? "border-b border-black/5 bg-[var(--primary-soft)]" : "border-b border-black/5"}>
                     <td data-label="Name" className="px-2.5 py-1.5">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-medium">{teacherName(teacher)}</span>
@@ -221,30 +207,14 @@ export default function AdminTeachersPage() {
                     </td>
                     <td data-label="Hire" className="px-2.5 py-1.5 theme-text-soft">{formatDate(teacher.HireDate ?? undefined)}</td>
                     <td data-label="Actions" className="px-2.5 py-1.5">
-                      <div className="flex flex-wrap gap-2">
-                          <button type="button" onClick={() => router.push(`/admin/teachers/${teacher.Id ?? teacher.id ?? teacher.teacher_id}`)} className="theme-text-primary underline underline-offset-4">
-                          View
-                        </button>
-                          <button type="button" onClick={() => router.push(`/admin/teachers/${teacher.Id ?? teacher.id ?? teacher.teacher_id}/edit`)} className="theme-text-soft underline underline-offset-4">
-                          Edit
-                        </button>
-                        <button type="button" onClick={() => handleDelete(teacher)} className="text-red-700 underline underline-offset-4">
-                          Delete
-                        </button>
-                        {isHod(teacher) ? (
-                          <button type="button" onClick={() => handleDemote(teacher)} className="text-amber-800 underline underline-offset-4">
-                            Demote
-                          </button>
-                        ) : (teacher.Active ?? teacher.IsActive ?? teacher.isActive) ? (
-                          <button type="button" onClick={() => handlePromote(teacher)} className="theme-text-secondary underline underline-offset-4">
-                            Promote to HOD
-                          </button>
-                        ) : (
-                          <button type="button" onClick={() => handleRestore(teacher)} className="text-emerald-700 underline underline-offset-4">
-                            Restore
-                          </button>
-                        )}
-                      </div>
+                      <IconActions>
+                        <IconAction label="View" icon="view" onClick={() => router.push(`/admin/teachers/${teacher.Id ?? teacher.id ?? teacher.teacher_id}`)} />
+                        <IconAction label="Edit" icon="edit" onClick={() => router.push(`/admin/teachers/${teacher.Id ?? teacher.id ?? teacher.teacher_id}/edit`)} />
+                        <IconAction label="Delete" icon="delete" tone="danger" onClick={() => handleDelete(teacher)} />
+                        {!(teacher.Active ?? teacher.IsActive ?? teacher.isActive) && !isHod(teacher) ? (
+                          <IconAction label="Restore" icon="activate" onClick={() => handleRestore(teacher)} />
+                        ) : null}
+                      </IconActions>
                     </td>
                   </tr>
                   );
@@ -254,6 +224,24 @@ export default function AdminTeachersPage() {
           </div>
         )}
       </Card>
+
+      <Modal open={appointOpen} title="Appoint HOD" onClose={() => setAppointOpen(false)}>
+        <ul className="max-h-80 divide-y divide-[var(--border)] overflow-auto">
+          {teachers.map((teacher) => {
+            const code = teacher.IdentificationNumber ?? teacher.identificationNumber ?? "—";
+            return (
+              <li key={teacher.Id ?? teacher.id ?? teacher.teacher_id ?? code} className="flex items-center justify-between gap-3 py-2">
+                <span className="text-sm theme-text">{code} — {teacherName(teacher)}</span>
+                {isHod(teacher) ? (
+                  <Button variant="ghost" onClick={() => void appoint(teacher, false)}>Remove HOD</Button>
+                ) : (
+                  <Button variant="secondary" onClick={() => void appoint(teacher, true)}>Appoint</Button>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </Modal>
 
       <Modal
         open={detailsTeacher !== null}

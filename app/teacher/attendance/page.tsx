@@ -116,6 +116,7 @@ export default function TeacherAttendancePage() {
   const [loading, setLoading] = useState(true);
   const [loadingAttendance, setLoadingAttendance] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
   const attendanceRequestId = useRef(0);
   const matrixScrollRef = useRef<HTMLDivElement>(null);
   const preparedDateRef = useRef<string | null>(null);
@@ -450,7 +451,7 @@ export default function TeacherAttendancePage() {
             className="space-y-2.5"
             onSubmit={submit}
           >
-            <div className="grid gap-3 md:grid-cols-3">
+            <div className="flex flex-wrap items-end gap-3">
               <Select
                 label="Course and section"
                 value={assignmentId}
@@ -497,9 +498,6 @@ export default function TeacherAttendancePage() {
                   return <option key={year} value={year}>{year}</option>;
                 })}
               </Select>
-            </div>
-
-            <div className="flex flex-wrap items-end gap-3">
               <div className="w-48">
                 <Select
                   label="Active date"
@@ -544,8 +542,9 @@ export default function TeacherAttendancePage() {
                   Choose a status for each student, double-click a cell to add a remark, then save.
                 </p>
               </div>
-              <span className="theme-text-muted">
+              <span className="flex items-center gap-3 theme-text-muted">
                 {dirtyCells.size} unsaved change{dirtyCells.size === 1 ? "" : "s"}
+                <button type="button" className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border)] bg-white" title={fullscreen ? "Exit full screen" : "Full screen"} aria-label={fullscreen ? "Exit full screen" : "Full screen"} onClick={() => setFullscreen((current) => !current)}>{fullscreen ? "✕" : "⛶"}</button>
               </span>
             </div>
 
@@ -555,7 +554,7 @@ export default function TeacherAttendancePage() {
                 for this section.
               </p>
             ) : (
-              <div ref={matrixScrollRef} className="isolate max-h-screen min-w-0 overflow-auto rounded-lg border border-black/10">
+              <div ref={matrixScrollRef} className={fullscreen ? "fixed inset-0 z-50 overflow-auto bg-white p-4" : "isolate max-h-screen min-w-0 overflow-auto rounded-lg border border-black/10"}>
                 <table className="min-w-max border-separate border-spacing-0 text-left text-xs">
                   <thead className="border-b border-black/10">
                     <tr>

@@ -10,6 +10,7 @@ import { Card } from "@/src/components/ui/Card";
 import { Input } from "@/src/components/ui/Input";
 import { Modal } from "@/src/components/ui/Modal";
 import { PageHeader } from "@/src/components/ui/PageHeader";
+import { IconAction, IconActions } from "@/src/components/ui/IconAction";
 import { ApiError } from "@/src/lib/api/client";
 import { createLookup, deleteLookup, listLookups, updateLookup, type LookupItem, type LookupKind } from "@/src/lib/api/lookups.api";
 import { invalidateQuery, queryKeys, useCachedQuery } from "@/src/lib/queryCache";
@@ -111,19 +112,11 @@ export function LookupAdminPage({ kind, labels }: { kind: LookupKind; labels: La
                         <Badge tone={item.isActive ? "success" : "warning"}>{item.isActive ? "Active" : "Inactive"}</Badge>
                       </td>
                       <td data-label="Actions" className="px-2.5 py-1.5">
-                        <div className="flex flex-wrap gap-3">
-                          <button type="button" onClick={() => openForm(item)} className="theme-text-primary underline underline-offset-4">Edit</button>
-                          <button type="button" onClick={() => void toggle(item)} className="text-amber-600 underline underline-offset-4">{item.isActive ? "Deactivate" : "Activate"}</button>
-                          <button
-                            type="button"
-                            onClick={() => void remove(item)}
-                            disabled={item.studentCount > 0}
-                            title={item.studentCount > 0 ? "Move its students first, or deactivate it" : undefined}
-                            className="text-red-600 underline underline-offset-4 disabled:cursor-not-allowed disabled:no-underline disabled:opacity-40"
-                          >
-                            Delete
-                          </button>
-                        </div>
+                        <IconActions>
+                          <IconAction label="Edit" icon="edit" onClick={() => openForm(item)} />
+                          <IconAction label={item.isActive ? "Deactivate" : "Activate"} icon={item.isActive ? "deactivate" : "activate"} tone={item.isActive ? "warning" : "default"} onClick={() => void toggle(item)} />
+                          <IconAction label="Delete" icon="delete" tone="danger" disabled={item.studentCount > 0} title={item.studentCount > 0 ? "Move its students first, or deactivate it" : "Delete"} onClick={() => void remove(item)} />
+                        </IconActions>
                       </td>
                     </tr>
                   ))}

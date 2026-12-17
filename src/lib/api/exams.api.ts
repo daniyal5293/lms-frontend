@@ -12,6 +12,7 @@ export type CreateExamPayload = {
   IsPublished: boolean;
   ExamDate: string;
   TeacherSectionCourseId: string;
+  TeacherSectionCourseIds?: string[];
 };
 
 export type Exam = {
@@ -86,7 +87,13 @@ export async function listExamsByTeacherId(teacherId: string) {
 
 export type ExamType = {
   examTypeId: string;
+  ExamTypeId?: string;
   type: string;
+  Type?: string;
+  description?: string;
+  Description?: string;
+  isActive?: boolean;
+  IsActive?: boolean;
 };
 
 export type ExamTypesResponse = {

@@ -193,22 +193,22 @@ function VoidDialog({ invoice, onClose, onDone }: { invoice: InvoiceRow; onClose
     setSaving(true);
     try {
       await voidInvoice(invoice.id, reason.trim());
-      notify("success", "Invoice cancelled", `${invoice.invoiceNum} was cancelled. The period can be billed again.`);
+      notify("success", "Challan cancelled", `${invoice.invoiceNum} was cancelled. The period can be billed again.`);
       onDone();
     } catch (error) {
-      notify("error", "Cancel failed", errorText(error, "Unable to cancel this invoice."));
+      notify("error", "Cancel failed", errorText(error, "Unable to cancel this challan."));
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <Modal open title="Cancel invoice" description={`${invoice.invoiceNum}, ${invoice.studentName}. It stays in the records, marked as cancelled.`} onClose={onClose}>
+    <Modal open title="Cancel challan" description={`${invoice.invoiceNum}, ${invoice.studentName}. It stays in the records, marked as cancelled.`} onClose={onClose}>
       <form className="space-y-2.5" onSubmit={submit}>
         <Input label="Reason" value={reason} onChange={(event) => setReason(event.target.value)} maxLength={300} required disabled={saving} />
         <div className="flex justify-end gap-2">
-          <Button type="button" variant="ghost" onClick={onClose} disabled={saving}>Keep invoice</Button>
-          <Button type="submit" variant="danger" loading={saving}>Cancel invoice</Button>
+          <Button type="button" variant="ghost" onClick={onClose} disabled={saving}>Keep challan</Button>
+          <Button type="submit" variant="danger" loading={saving}>Cancel challan</Button>
         </div>
       </form>
     </Modal>
@@ -228,7 +228,7 @@ export function InvoicesTab({ sections }: { sections: { id: string; name: string
     try {
       setData(await listInvoices({ ...filters, page }));
     } catch (error) {
-      notify("error", "Invoices unavailable", errorText(error, "Unable to load invoices."));
+      notify("error", "Challans unavailable", errorText(error, "Unable to load challans."));
     }
   }, [filters, page, notify]);
 
@@ -251,7 +251,7 @@ export function InvoicesTab({ sections }: { sections: { id: string; name: string
     try {
       await downloadInvoicePdf(invoice);
     } catch {
-      notify("error", "PDF failed", "Unable to prepare this invoice.");
+      notify("error", "PDF failed", "Unable to prepare this challan.");
     }
   };
 
@@ -259,7 +259,7 @@ export function InvoicesTab({ sections }: { sections: { id: string; name: string
     <Card>
       <div className="mb-2.5 grid grid-cols-2 gap-2 lg:grid-cols-5">
         <div className="col-span-2 lg:col-span-1">
-          <Input label="Search" placeholder="Student, code or invoice" value={filters.search} onChange={setFilter("search")} />
+          <Input label="Search" placeholder="Student, code or challan" value={filters.search} onChange={setFilter("search")} />
         </div>
         <Select label="Status" value={filters.status} onChange={setFilter("status")}>
           <option value="">All</option>
@@ -277,12 +277,12 @@ export function InvoicesTab({ sections }: { sections: { id: string; name: string
         </Select>
       </div>
 
-      {!data ? <p className="py-6 text-sm theme-text-muted">Loading invoices...</p> : data.items.length === 0 ? <p className="py-6 text-sm theme-text-muted">No invoices match these filters.</p> : (
+      {!data ? <p className="py-6 text-sm theme-text-muted">Loading challans...</p> : data.items.length === 0 ? <p className="py-6 text-sm theme-text-muted">No challans match these filters.</p> : (
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-xs">
             <thead className="border-b border-black/10 theme-text-muted">
               <tr>
-                {["Invoice", "Student", "Fee", "Period", "Total", "Paid", "Due", "Due date", "Status", ""].map((head) => <th key={head} className="whitespace-nowrap px-2 py-1.5 font-medium">{head}</th>)}
+                {["Challan", "Student", "Fee", "Period", "Total", "Paid", "Due", "Due date", "Status", ""].map((head) => <th key={head} className="whitespace-nowrap px-2 py-1.5 font-medium">{head}</th>)}
               </tr>
             </thead>
             <tbody>

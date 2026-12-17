@@ -56,6 +56,7 @@ export default function NewExamPage() {
   >([]);
 
   const [examTypes, setExamTypes] = useState<ExamType[]>([]);
+  const [sectionIds, setSectionIds] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -104,13 +105,13 @@ export default function NewExamPage() {
 
         const sortedAssignments = sortAssignments(ownAssignments);
         setAssignments(sortedAssignments);
-        setExamTypes(typeData);
+        setExamTypes(typeData.filter((examType) => (examType.IsActive ?? examType.isActive) !== false));
+        const initialSection = assignmentId(selected ?? sortedAssignments[0]);
+        setSectionIds(initialSection ? [initialSection] : []);
 
         setForm((current) => ({
           ...current,
-          TeacherSectionCourseId: assignmentId(
-            selected ?? sortedAssignments[0]
-          ),
+          TeacherSectionCourseId: initialSection,
         }));
       } catch (error) {
         notify(
@@ -152,7 +153,7 @@ export default function NewExamPage() {
       !form.ExamTypeId  ||
       !form.TotalMarks ||
       !form.ExamDate ||
-      !form.TeacherSectionCourseId
+      sectionIds.length === 0
     ) {
       notify(
         "error",
@@ -171,8 +172,8 @@ export default function NewExamPage() {
         TotalMarks: Number(form.TotalMarks),
         IsPublished: form.IsPublished,
         ExamDate: form.ExamDate,
-        TeacherSectionCourseId:
-          form.TeacherSectionCourseId,
+        TeacherSectionCourseId: sectionIds[0],
+        TeacherSectionCourseIds: sectionIds,
       });
 
       notify(
@@ -277,28 +278,22 @@ export default function NewExamPage() {
                   {selectedAssignmentLabel}
                 </div>
               ) : (
-                <Select
-                  label="Assigned course and section"
-                  value={form.TeacherSectionCourseId}
-                  onChange={(event) =>
-                    setForm((current) => ({
-                      ...current,
-                      TeacherSectionCourseId:
-                        event.target.value,
-                    }))
-                  }
-                >
-                  <option value="">
-                    Select assignment
-                  </option>
-
-                  <GroupedOptions
-                    items={assignments}
-                    groupOf={(assignment) => `Class ${assignmentClass(assignment) || "—"}`}
-                    valueOf={assignmentId}
-                    labelOf={assignmentLabel}
-                  />
-                </Select>
+                <fieldset className="space-y-1">
+                  <legend className="text-sm theme-text-muted">Sections</legend>
+                  {assignments.map((assignment) => {
+                    const id = assignmentId(assignment);
+                    return (
+                      <label key={id} className="flex items-center gap-2 text-sm theme-text">
+                        <input
+                          type="checkbox"
+                          checked={sectionIds.includes(id)}
+                          onChange={() => setSectionIds((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id])}
+                        />
+                        {assignmentLabel(assignment)}
+                      </label>
+                    );
+                  })}
+                </fieldset>
               )}
 
               <label className="flex items-center gap-3 text-sm theme-text-soft">

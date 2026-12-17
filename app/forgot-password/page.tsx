@@ -1,82 +1,27 @@
 ﻿"use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useNotifications } from "@/src/components/providers/NotificationProvider";
 import { AuthShell } from "@/src/components/auth/AuthShell";
 import { Button } from "@/src/components/ui/Button";
 import { Input } from "@/src/components/ui/Input";
-import { ApiError } from "@/src/lib/api/client";
-import { sendPasswordResetCode, verifyAndResetPassword } from "@/src/lib/api/auth.api";
-
-type FormState = {
-  email: string;
-  verificationCode: string;
-  newPassword: string;
-  confirmPassword: string;
-};
-
-const initialForm: FormState = {
-  email: "",
-  verificationCode: "",
-  newPassword: "",
-  confirmPassword: "",
-};
+import { sendPasswordResetLink } from "@/src/lib/api/auth.api";
 
 export default function ForgotPasswordPage() {
-  const router = useRouter();
-  const { notify } = useNotifications();
-  const [form, setForm] = useState(initialForm);
-  const [codeSent, setCodeSent] = useState(false);
+  const [email, setEmail] = useState("");
+  const [sent, setSent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  const updateField = (field: keyof FormState, value: string) => {
-    setForm((current) => ({ ...current, [field]: value }));
-  };
-
-  const handleSendCode = async (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSend = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!/\S+@\S+\.\S+/.test(form.email.trim())) {
-      notify("error", "Invalid email", "Enter a valid email address.");
-      return;
-    }
-
+    if (!/\S+@\S+\.\S+/.test(email.trim())) return;
     setSubmitting(true);
     try {
-      await sendPasswordResetCode(form.email);
-      setCodeSent(true);
-      notify("success", "Code sent", "Check your email for the password reset code.");
-    } catch (error) {
-      notify("error", "Unable to send code", error instanceof ApiError ? error.message : "Please try again.");
+      await sendPasswordResetLink(email.trim());
+    } catch {
+      // The screen always says a link was sent.
     } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleResetPassword = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!form.verificationCode.trim() || !form.newPassword || !form.confirmPassword) {
-      notify("error", "Validation failed", "Code and all password fields are required.");
-      return;
-    }
-    if (form.newPassword !== form.confirmPassword) {
-      notify("error", "Validation failed", "New password and confirmation must match.");
-      return;
-    }
-    if (form.newPassword.length < 8 || !/\d/.test(form.newPassword) || !/[A-Z]/.test(form.newPassword) || !/[a-z]/.test(form.newPassword)) {
-      notify("error", "Validation failed", "Use at least 8 characters, with one number, one uppercase letter, and one lowercase letter.");
-      return;
-    }
-
-    setSubmitting(true);
-    try {
-      await verifyAndResetPassword(form.email, form.verificationCode, form.newPassword);
-      notify("success", "Password reset", "Your password was updated. You can now sign in.");
-      router.push("/login");
-    } catch (error) {
-      notify("error", "Unable to reset password", error instanceof ApiError ? error.message : "Please try again.");
-    } finally {
+      setSent(true);
       setSubmitting(false);
     }
   };
@@ -84,30 +29,19 @@ export default function ForgotPasswordPage() {
   return (
     <AuthShell
       title="Reset your password"
-      subtitle={codeSent ? "Enter the code from your email and choose a new password." : "Enter your email and we will send you a verification code."}
+      subtitle={sent ? "A link has been sent to your email." : "Enter your email and we will send you a reset link."}
     >
-        {!codeSent ? (
-          <form onSubmit={handleSendCode} className="space-y-5" noValidate>
-            <Input label="Email" name="email" type="email" autoComplete="email" value={form.email} onChange={(event) => updateField("email", event.target.value)} placeholder="name@tcf.org.pk" />
-            <Button type="submit" className="w-full" loading={submitting}>{submitting ? "Sending..." : "Send reset code"}</Button>
-          </form>
-        ) : (
-          <form onSubmit={handleResetPassword} className="space-y-5" noValidate>
-            <Input label="Verification code" name="verificationCode" inputMode="numeric" value={form.verificationCode} onChange={(event) => updateField("verificationCode", event.target.value)} placeholder="Enter the code from your email" />
-            <Input label="New password" name="newPassword" type="password" autoComplete="new-password" value={form.newPassword} onChange={(event) => updateField("newPassword", event.target.value)} placeholder="Enter a new password" />
-            <Input label="Confirm new password" name="confirmPassword" type="password" autoComplete="new-password" value={form.confirmPassword} onChange={(event) => updateField("confirmPassword", event.target.value)} placeholder="Re-enter your new password" />
-            <Button type="submit" className="w-full" loading={submitting}>{submitting ? "Resetting..." : "Reset password"}</Button>
-          </form>
-        )}
-
-        <Link href="/login" className="mt-5 block w-full text-center text-sm font-medium theme-text-primary transition hover:underline">
-          Back to sign in
-        </Link>
+      {sent ? (
+        <p className="text-sm theme-text">Open the link in that email to choose a new password. It stays active for one hour.</p>
+      ) : (
+        <form onSubmit={handleSend} className="space-y-5" noValidate>
+          <Input label="Email" name="email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="name@tcf.org.pk" />
+          <Button type="submit" className="w-full" loading={submitting}>{submitting ? "Sending..." : "Send reset link"}</Button>
+        </form>
+      )}
+      <Link href="/login" className="mt-5 block w-full text-center text-sm font-medium theme-text-primary transition hover:underline">
+        Back to sign in
+      </Link>
     </AuthShell>
   );
 }
-
-
-
-
-

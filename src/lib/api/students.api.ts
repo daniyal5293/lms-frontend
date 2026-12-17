@@ -57,6 +57,8 @@ export type CreateStudentPayload = {
   fullName: string;
   email: string;
   phoneNumber: string;
+  whatsAppNumber: string;
+  photoUrl?: string;
   dateOfBirth: string | null;
   enrollmentDate: string;
   cnic: string;
@@ -112,6 +114,15 @@ export async function setStudentStatus(id: string, isActive: boolean) {
 
 export async function deleteStudent(id: string) {
   return apiFetch<{ message?: string; deactivated?: boolean }>(`/api/student/${id}`, { method: "DELETE" });
+}
+
+export async function moveClassUp() {
+  return apiFetch<{ moved: string[]; alumni: string[]; skipped: string[] }>("/api/student/move-class-up", { method: "POST" });
+}
+
+export async function listAlumni() {
+  const response = await apiFetch<unknown>("/api/student/alumni");
+  return getStudentArray(response);
 }
 
 export async function exportStudents() {

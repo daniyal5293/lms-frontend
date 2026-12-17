@@ -10,6 +10,8 @@ import { Card } from "@/src/components/ui/Card";
 import { Input } from "@/src/components/ui/Input";
 import { Modal } from "@/src/components/ui/Modal";
 import { PageHeader } from "@/src/components/ui/PageHeader";
+import { IconAction, IconActions } from "@/src/components/ui/IconAction";
+import { AccessGate } from "@/src/components/layout/ScreenAccess";
 import { ApiError } from "@/src/lib/api/client";
 import {
   createDepartment,
@@ -105,7 +107,7 @@ export default function DepartmentsPage() {
         <PageHeader
           title="Departments"
           description="Departments that teachers and students belong to."
-          actions={<Button onClick={() => openForm("new")}>Add Department</Button>}
+          actions={<AccessGate action="create"><Button onClick={() => openForm("new")}>Add Department</Button></AccessGate>}
         />
 
         <Card>
@@ -143,21 +145,11 @@ export default function DepartmentsPage() {
                           <Badge tone={department.isActive ? "success" : "warning"}>{department.isActive ? "Active" : "Inactive"}</Badge>
                         </td>
                         <td data-label="Actions" className="px-2.5 py-1.5">
-                          <div className="flex flex-wrap gap-3">
-                            <button type="button" onClick={() => openForm(department)} className="theme-text-primary underline underline-offset-4">Edit</button>
-                            <button type="button" onClick={() => void toggleActive(department)} className="text-amber-800 underline underline-offset-4">
-                              {department.isActive ? "Deactivate" : "Activate"}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => void remove(department)}
-                              disabled={inUse}
-                              title={inUse ? "Move its teachers and students first, or deactivate it" : undefined}
-                              className="text-red-700 underline underline-offset-4 disabled:cursor-not-allowed disabled:no-underline disabled:opacity-40"
-                            >
-                              Delete
-                            </button>
-                          </div>
+                          <IconActions>
+                            <IconAction label="Edit" icon="edit" onClick={() => openForm(department)} />
+                            <IconAction label={department.isActive ? "Deactivate" : "Activate"} icon={department.isActive ? "deactivate" : "activate"} tone={department.isActive ? "warning" : "default"} onClick={() => void toggleActive(department)} />
+                            <IconAction label="Delete" icon="delete" tone="danger" disabled={inUse} title={inUse ? "Move its teachers and students first, or deactivate it" : "Delete"} onClick={() => void remove(department)} />
+                          </IconActions>
                         </td>
                       </tr>
                     );

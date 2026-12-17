@@ -12,6 +12,7 @@ import { ApiError } from "@/src/lib/api/client";
 import { getStudentById, updateStudent } from "@/src/lib/api/students.api";
 import { invalidateQuery, queryKeys } from "@/src/lib/queryCache";
 import type { Student } from "@/src/lib/types";
+import { formatPakistanPhone } from "@/src/lib/utils";
 
 const read = (student: Student, pascal: keyof Student, camel: keyof Student) => String(student[pascal] ?? student[camel] ?? "");
 
@@ -20,7 +21,9 @@ function toFormValues(student: Student): StudentFormValues {
     fullName: read(student, "FullName", "fullName"),
     email: read(student, "Email", "email"),
     studentCode: read(student, "StudentCode", "studentCode"),
-    phoneNumber: read(student, "PhoneNumber", "phoneNumber"),
+    phoneNumber: formatPakistanPhone(read(student, "PhoneNumber", "phoneNumber")),
+    whatsAppNumber: formatPakistanPhone(read(student, "WhatsAppNumber", "whatsAppNumber")),
+    photoUrl: read(student, "PhotoUrl", "photoUrl"),
     fatherName: read(student, "FatherName", "fatherName"),
     gender: read(student, "Gender", "gender"),
     majorSubject: read(student, "MajorSubject", "majorSubject"),

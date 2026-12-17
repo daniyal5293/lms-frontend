@@ -27,7 +27,7 @@ function RowsTable({ head, rows, currency }: { head: string; rows: FeeReportRow[
         <thead className="border-b border-black/10 text-left theme-text-muted">
           <tr>
             <th className="px-2 py-1 font-medium">{head}</th>
-            {["Invoices", "Billed", "Collected", "Outstanding"].map((item) => <th key={item} className="px-2 py-1 text-right font-medium">{item}</th>)}
+            {["Challans", "Billed", "Collected", "Outstanding"].map((item) => <th key={item} className="px-2 py-1 text-right font-medium">{item}</th>)}
           </tr>
         </thead>
         <tbody className="tabular-nums theme-text-soft">
@@ -163,7 +163,7 @@ export function ReportsTab({ sections, students }: { sections: { id: string; nam
             <div className="overflow-x-auto">
               <table className="min-w-full text-left text-xs">
                 <thead className="border-b border-black/10 theme-text-muted">
-                  <tr>{["Student", "Code", "Section", "Invoices", "Overdue", "Oldest due date", ""].map((head) => <th key={head} className="whitespace-nowrap px-2 py-1 font-medium">{head}</th>)}</tr>
+                  <tr>{["Student", "Code", "Section", "Challans", "Overdue", "Oldest due date", ""].map((head) => <th key={head} className="whitespace-nowrap px-2 py-1 font-medium">{head}</th>)}</tr>
                 </thead>
                 <tbody className="theme-text-soft">
                   {defaulters.items.map((row) => (
@@ -202,7 +202,7 @@ export function ReportsTab({ sections, students }: { sections: { id: string; nam
             <table className="min-w-full text-left text-xs">
               <thead className="border-b border-black/10 theme-text-muted">
                 <tr>
-                  {["Date", "Type", "Details", "Invoice"].map((head) => <th key={head} className="px-2 py-1 font-medium">{head}</th>)}
+                  {["Date", "Type", "Details", "Challan"].map((head) => <th key={head} className="px-2 py-1 font-medium">{head}</th>)}
                   {["Charge", "Credit", "Balance"].map((head) => <th key={head} className="px-2 py-1 text-right font-medium">{head}</th>)}
                 </tr>
               </thead>

@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { useAuth } from "@/src/components/providers/AuthProvider";
 import { useNotifications } from "@/src/components/providers/NotificationProvider";
 import { ProtectedRoute } from "@/src/components/auth/ProtectedRoute";
@@ -8,7 +8,6 @@ import { AdminDashboard, HodDashboard, TeacherDashboard } from "@/src/components
 import { AppShell } from "@/src/components/layout/AppShell";
 import { Card } from "@/src/components/ui/Card";
 import { Badge } from "@/src/components/ui/Badge";
-import { Button } from "@/src/components/ui/Button";
 import { PageHeader } from "@/src/components/ui/PageHeader";
 import { listCourses } from "@/src/lib/api/courses.api";
 import { listSections } from "@/src/lib/api/sections.api";
@@ -16,6 +15,7 @@ import { listTeachers } from "@/src/lib/api/teachers.api";
 import type { User } from "@/src/lib/types";
 import { getStoredSessionUser } from "@/src/lib/api/auth.api";
 import { queryKeys, useCachedQuery } from "@/src/lib/queryCache";
+import { isCustomRole } from "@/src/lib/screenAccess";
 import { StatSkeleton } from "@/src/components/ui/Skeleton";
 
 /** Students and other roles keep the general overview. */
@@ -78,8 +78,6 @@ function GeneralOverview({ currentUser }: { currentUser: User | null }) {
 
 export default function DashboardPage() {
   const { user } = useAuth();
-  const [view, setView] = useState<"department" | "classes">("department");
-
   const currentUser = user ?? getStoredSessionUser();
   const roles = currentUser?.Roles ?? [];
   const isAdmin = roles.includes("Admin");
@@ -92,25 +90,15 @@ export default function DashboardPage() {
         <PageHeader
           title="Dashboard"
           description={`Welcome back, ${currentUser?.FullName ?? "User"}.`}
-          actions={
-            !isAdmin && isHod && isTeacher ? (
-              <>
-                <Button variant={view === "department" ? "primary" : "ghost"} onClick={() => setView("department")}>
-                  Department
-                </Button>
-                <Button variant={view === "classes" ? "primary" : "ghost"} onClick={() => setView("classes")}>
-                  My classes
-                </Button>
-              </>
-            ) : null
-          }
         />
 
-        {isAdmin ? (
+        {isCustomRole(roles) ? (
+          <Card><p className="text-sm theme-text-muted">Open a screen from the menu. Each one follows the access set for your role.</p></Card>
+        ) : isAdmin ? (
           <AdminDashboard />
-        ) : isHod && (view === "department" || !isTeacher) ? (
+        ) : isHod ? (
           <HodDashboard />
-        ) : isHod || isTeacher ? (
+        ) : isTeacher ? (
           <TeacherDashboard />
         ) : (
           <GeneralOverview currentUser={currentUser} />
