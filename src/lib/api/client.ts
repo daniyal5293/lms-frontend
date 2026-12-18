@@ -57,21 +57,20 @@ export function buildApiUrl(path: string) {
   return `${base}${normalizedPath}`;
 }
 
-function normalizeError(status: number, payload: unknown, fallback: string) {
-  const details = (payload ?? {}) as ApiErrorData;
-  const validationMessage = details.errors
-    ? Object.entries(details.errors)
-        .flatMap(([field, messages]) => (Array.isArray(messages) ? messages : [messages]).map((message) => `${field}: ${message}`))
-        .join("; ")
-    : undefined;
+function shortStatusMessage(status: number) {
+  if (status === 400) return "The information could not be accepted.";
+  if (status === 401) return "Invalid ID or password.";
+  if (status === 403) return "You do not have permission to do that.";
+  if (status === 404) return "That item was not found.";
+  if (status === 409) return "This conflicts with something already saved.";
+  if (status >= 500) return "Something went wrong. Please try again.";
+  return "The request could not be completed.";
+}
 
-  const message =
-    details?.Message ??
-    details?.message ??
-    details?.title ??
-    validationMessage ??
-    (typeof payload === "string" ? payload : undefined) ??
-    fallback;
+function normalizeError(status: number, payload: unknown, fallback: string) {
+  const details = (payload && typeof payload === "object" ? payload : {}) as ApiErrorData;
+  const ownMessage = details.Message ?? details.message;
+  const message = ownMessage && !ownMessage.includes("traceId") ? ownMessage : fallback || shortStatusMessage(status);
 
   return new ApiError(message, status, details);
 }
@@ -120,15 +119,15 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
   }
 
   const contentType = response.headers.get("content-type") ?? "";
-  const isJson = contentType.includes("application/json");
-  const payload = isJson ? await response.json() : await response.text();
+  const isJson = contentType.includes("json");
+  const payload = isJson ? await response.json().catch(() => null) : await response.text();
 
   if (!response.ok) {
     const message =
       response.status === 401 && shouldRefreshOnUnauthorized
         ? "Your session expired. Please sign in again."
         : response.status === 401
-          ? "Invalid email or password."
+          ? "Invalid ID or password."
         : response.status === 403
           ? "You do not have permission to perform this action."
           : response.status === 404

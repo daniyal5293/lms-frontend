@@ -66,7 +66,7 @@ export async function loginUser(email: string, password: string) {
   clearAuthSession();
   const payload = await apiFetch<RawAuthResponse>("/api/auth/login", {
     method: "POST",
-    body: JSON.stringify({ Identifier: email.trim(), Password: password }),
+    body: JSON.stringify({ Identifier: email.trim(), Email: email.trim(), Password: password }),
   });
   const response = normalizeAuthResponse(payload);
 
