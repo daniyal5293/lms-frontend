@@ -189,7 +189,7 @@ export function StudentForm({
           <Input label="Student code" inputMode="numeric" maxLength={10} placeholder="e.g. 2001061" value={form.studentCode} onBlur={touch("studentCode")} onChange={(event) => set("studentCode")(event.target.value.replace(/\D/g, ""))} error={errors.studentCode} />
           <Input label="Full name" value={form.fullName} onBlur={touch("fullName")} onChange={(event) => set("fullName")(event.target.value)} error={errors.fullName} />
           <Input label="Father's name" value={form.fatherName} onBlur={touch("fatherName")} onChange={(event) => set("fatherName")(event.target.value)} error={errors.fatherName} />
-          <Select label="Gender" value={form.gender} onBlur={touch("gender")} onChange={(event) => set("gender")(event.target.value)} error={errors.gender}>
+          <Select fullWidth label="Gender" value={form.gender} onBlur={touch("gender")} onChange={(event) => set("gender")(event.target.value)} error={errors.gender}>
             <option value="">Select gender</option>
             <option value="Male">Male</option>
             <option value="Female">Female</option>
@@ -212,7 +212,7 @@ export function StudentForm({
       <fieldset className="space-y-2.5">
         <legend className="mb-1 text-sm font-semibold uppercase tracking-wide theme-text-primary">Enrollment</legend>
         <div className="grid gap-3 md:grid-cols-2">
-          <Select label="Major subject" value={form.majorSubject} onBlur={touch("majorSubject")} onChange={(event) => set("majorSubject")(event.target.value)} error={errors.majorSubject}>
+          <Select fullWidth label="Major subject" value={form.majorSubject} onBlur={touch("majorSubject")} onChange={(event) => set("majorSubject")(event.target.value)} error={errors.majorSubject}>
             <option value="">Select a major subject</option>
             {(MAJOR_SUBJECTS.includes(form.majorSubject) || !form.majorSubject ? MAJOR_SUBJECTS : [form.majorSubject, ...MAJOR_SUBJECTS]).map((subject) => (
               <option key={subject} value={subject}>{subject}</option>
@@ -221,7 +221,7 @@ export function StudentForm({
           <LookupSelect kind="cohorts" label="Cohort" value={form.cohortId} onBlur={touch("cohortId")} onChange={set("cohortId")} error={errors.cohortId} />
           <LookupSelect kind="campuses" label="Campus" value={form.campusId} onBlur={touch("campusId")} onChange={set("campusId")} error={errors.campusId} />
           <DepartmentSelect value={form.departmentId} onBlur={touch("departmentId")} onChange={set("departmentId")} error={errors.departmentId} />
-          <Select label="Section" value={form.sectionId} onBlur={touch("sectionId")} onChange={(event) => set("sectionId")(event.target.value)} disabled={loadingSections} error={errors.sectionId}>
+          <Select fullWidth label="Section" value={form.sectionId} onBlur={touch("sectionId")} onChange={(event) => set("sectionId")(event.target.value)} disabled={loadingSections} error={errors.sectionId}>
             <option value="">{loadingSections ? "Loading sections..." : "Select a section"}</option>
             <GroupedOptions items={sections} groupOf={sectionClass} valueOf={(section) => section.Id ?? section.id ?? ""} labelOf={sectionLabel} />
           </Select>

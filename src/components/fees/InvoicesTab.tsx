@@ -90,7 +90,7 @@ function PayDialog({ invoice, onClose, onDone }: { invoice: InvoiceRow; onClose:
       <form className="space-y-2.5" onSubmit={submit}>
         <div className="grid gap-2.5 sm:grid-cols-2">
           <Input label="Amount" type="number" min="0.01" step="0.01" max={invoice.amountDue} value={amount} onChange={(event) => setAmount(event.target.value)} required disabled={saving} />
-          <Select label="Payment mode" value={mode} onChange={(event) => setMode(event.target.value)} disabled={saving}>
+          <Select fullWidth label="Payment mode" value={mode} onChange={(event) => setMode(event.target.value)} disabled={saving}>
             {PAYMENT_MODES.map((item, index) => <option key={item} value={index}>{paymentModeLabel(item)}</option>)}
           </Select>
         </div>
@@ -168,7 +168,7 @@ function AdjustDialog({ invoice, onClose, onDone }: { invoice: InvoiceRow; onClo
       ) : null}
       <form className="space-y-2.5" onSubmit={submit}>
         <div className="grid gap-2.5 sm:grid-cols-2">
-          <Select label="Type" value={type} onChange={(event) => setType(event.target.value)} disabled={saving}>
+          <Select fullWidth label="Type" value={type} onChange={(event) => setType(event.target.value)} disabled={saving}>
             {ADJUSTMENT_TYPES.map((item, index) => <option key={item} value={index}>{adjustmentLabel(item)}</option>)}
           </Select>
           <Input label="Amount" type="number" min="0.01" step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)} required disabled={saving} />

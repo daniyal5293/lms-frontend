@@ -34,6 +34,7 @@ export function DepartmentSelect({
 
   return (
     <Select
+      fullWidth
       label={label}
       value={value}
       onBlur={onBlur}

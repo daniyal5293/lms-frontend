@@ -38,7 +38,7 @@ export default function AlumniPage() {
                     <tr key={id} className="border-t border-[var(--border)]">
                       <td className="py-2 font-mono">{student.StudentCode ?? student.studentCode}</td>
                       <td>{student.FullName ?? student.fullName}</td>
-                      <td className="text-right"><IconAction label="View" icon="view" onClick={() => router.push(`/admin/students/${id}`)} /></td>
+                      <td className="text-right"><IconAction label="View" icon="view" onClick={() => router.push(`/hod/alumni/${id}`)} /></td>
                     </tr>
                   );
                 })}

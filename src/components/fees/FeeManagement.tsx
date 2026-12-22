@@ -444,14 +444,14 @@ export function FeeManagement() {
           <Card>
             <h2 className="mb-2.5 text-lg font-semibold theme-text">{editingFeeTypeId ? "Edit fee type" : "Add fee type"}</h2>
             <form className="space-y-2.5" onSubmit={handleFeeTypeSubmit} noValidate>
-              <Select label="Fee category" value={feeTypeForm.FeeCategoryId} onChange={(event) => setFeeTypeForm((current) => ({ ...current, FeeCategoryId: event.target.value }))} disabled={submitting}>
+              <Select fullWidth label="Fee category" value={feeTypeForm.FeeCategoryId} onChange={(event) => setFeeTypeForm((current) => ({ ...current, FeeCategoryId: event.target.value }))} disabled={submitting}>
                 <option value="">Select category</option>
                 {categories.map((category) => <option key={categoryId(category)} value={categoryId(category)}>{categoryName(category)}</option>)}
               </Select>
               <Input label="Name" placeholder="Examination Fee" value={feeTypeForm.Name} onChange={(event) => setFeeTypeForm((current) => ({ ...current, Name: event.target.value }))} disabled={submitting} />
               <div className="grid gap-2.5 sm:grid-cols-2">
                 <Input label="Amount" type="number" min="0.01" step="0.01" placeholder="0.00" value={feeTypeForm.Amount} onChange={(event) => setFeeTypeForm((current) => ({ ...current, Amount: event.target.value }))} disabled={submitting} />
-                <Select label="Per" value={feeTypeForm.Per} onChange={(event) => setFeeTypeForm((current) => ({ ...current, Per: event.target.value }))} disabled={submitting}><option value="month">Month</option><option value="year">Year</option><option value="one-time">One-time</option></Select>
+                <Select fullWidth label="Per" value={feeTypeForm.Per} onChange={(event) => setFeeTypeForm((current) => ({ ...current, Per: event.target.value }))} disabled={submitting}><option value="month">Month</option><option value="year">Year</option><option value="one-time">One-time</option></Select>
               </div>
               <div className="grid gap-2.5 sm:grid-cols-2">
                 <Input label="Currency" placeholder="PKR" value={feeTypeForm.Currency} onChange={(event) => setFeeTypeForm((current) => ({ ...current, Currency: event.target.value }))} disabled={submitting} />
@@ -486,18 +486,18 @@ export function FeeManagement() {
           <Card>
             <h2 className="mb-2.5 text-lg font-semibold theme-text">{editingApplicableFeeId ? "Edit charged fee" : "Apply bulk fee"}</h2>
             <form className="space-y-2.5" onSubmit={handleApplicableFeeSubmit} noValidate>
-              <Select label="Apply to" value={applicableFeeTargetMode} onChange={(event) => {
+              <Select fullWidth label="Apply to" value={applicableFeeTargetMode} onChange={(event) => {
                 setApplicableFeeTargetMode(event.target.value as "student" | "section");
                 setApplicableFeeForm((current) => ({ ...current, StudentId: "", SectionId: "", FeeTypeIds: [] }));
               }} disabled={submitting}>
                 <option value="student">Single student</option>
                 <option value="section">Specific section</option>
               </Select>
-              {applicableFeeTargetMode === "student" ? <Select label="Student" value={applicableFeeForm.StudentId} onChange={(event) => setApplicableFeeForm((current) => ({ ...current, StudentId: event.target.value }))} disabled={submitting}>
+              {applicableFeeTargetMode === "student" ? <Select fullWidth label="Student" value={applicableFeeForm.StudentId} onChange={(event) => setApplicableFeeForm((current) => ({ ...current, StudentId: event.target.value }))} disabled={submitting}>
                 <option value="">Select student</option>
                 {students.map((student) => <option key={studentId(student)} value={studentId(student)}>{studentName(student)}</option>)}
               </Select> : null}
-              {applicableFeeTargetMode === "section" ? <Select label="Section" value={applicableFeeForm.SectionId} onChange={(event) => setApplicableFeeForm((current) => ({ ...current, SectionId: event.target.value }))} disabled={submitting}>
+              {applicableFeeTargetMode === "section" ? <Select fullWidth label="Section" value={applicableFeeForm.SectionId} onChange={(event) => setApplicableFeeForm((current) => ({ ...current, SectionId: event.target.value }))} disabled={submitting}>
                 <option value="">Select section</option>
                 {sections.map((section) => <option key={sectionId(section)} value={sectionId(section)}>{sectionName(section)}</option>)}
               </Select> : null}
@@ -523,7 +523,7 @@ export function FeeManagement() {
           <h2 className="mb-2.5 text-lg font-semibold theme-text">Generate challan</h2>
           <form className="space-y-2.5" onSubmit={handleGenerateInvoice} noValidate>
             <div className="grid gap-2.5 md:grid-cols-2 lg:grid-cols-4">
-              <Select label="Target type" value={invoiceTargetMode} onChange={(event) => {
+              <Select fullWidth label="Target type" value={invoiceTargetMode} onChange={(event) => {
                 const nextMode = event.target.value as "student" | "section";
                 setInvoiceTargetMode(nextMode);
                 setInvoiceForm((current) => ({ ...current, StudentId: "", SectionId: "", FeeTypeIds: [] }));
@@ -534,11 +534,11 @@ export function FeeManagement() {
                 <option value="student">Single student</option>
                 <option value="section">Specific section</option>
               </Select>
-              {invoiceTargetMode === "student" ? <Select label="Student" value={invoiceForm.StudentId} onChange={(event) => { setInvoiceForm((current) => ({ ...current, StudentId: event.target.value })); void handleInvoiceStudentChange(event.target.value); }} disabled={generatingInvoice || pendingFeesLoading}>
+              {invoiceTargetMode === "student" ? <Select fullWidth label="Student" value={invoiceForm.StudentId} onChange={(event) => { setInvoiceForm((current) => ({ ...current, StudentId: event.target.value })); void handleInvoiceStudentChange(event.target.value); }} disabled={generatingInvoice || pendingFeesLoading}>
                 <option value="">Select student</option>
                 {students.map((student) => <option key={studentId(student)} value={studentId(student)}>{studentName(student)}</option>)}
               </Select> : null}
-              {invoiceTargetMode === "section" ? <Select label="Section" value={invoiceForm.SectionId} onChange={async (event) => {
+              {invoiceTargetMode === "section" ? <Select fullWidth label="Section" value={invoiceForm.SectionId} onChange={async (event) => {
                 const nextSectionId = event.target.value;
                 setInvoiceForm((current) => ({ ...current, SectionId: nextSectionId, StudentId: "", FeeTypeIds: [] }));
                 setSectionApplicableFees([]);
@@ -561,7 +561,7 @@ export function FeeManagement() {
                 <option value="">Select section</option>
                 {sections.map((section) => <option key={sectionId(section)} value={sectionId(section)}>{sectionName(section)}</option>)}
               </Select> : null}
-              <Select label="Month" value={invoiceForm.Month} onChange={(event) => setInvoiceForm((current) => ({ ...current, Month: event.target.value }))} disabled={generatingInvoice}>
+              <Select fullWidth label="Month" value={invoiceForm.Month} onChange={(event) => setInvoiceForm((current) => ({ ...current, Month: event.target.value }))} disabled={generatingInvoice}>
                 {(["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] as const).map((month) => <option key={month} value={month}>{month}</option>)}
               </Select>
               <Input label="Year" placeholder="2026" value={invoiceForm.Year} onChange={(event) => setInvoiceForm((current) => ({ ...current, Year: event.target.value }))} disabled={generatingInvoice} />

@@ -27,8 +27,8 @@ export default function NewStudentPage() {
             onCancel={() => router.back()}
             onSubmit={async (values) => {
               try {
-                await createStudent(toStudentPayload(values));
-                notify("success", "Student created", "The student account was created successfully.");
+                const created = await createStudent(toStudentPayload(values));
+                notify(created.emailSent === false ? "error" : "success", "Student created", created.emailSent === false ? "The account was created, but the set-password email could not be sent." : "A link to set the password was emailed.");
                 invalidateQuery(queryKeys.students);
                 router.push("/admin/students");
               } catch (error) {

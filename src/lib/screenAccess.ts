@@ -22,6 +22,8 @@ export const SCREEN_CATALOG: NavItem[] = [
   { label: "Cohorts", href: "/admin/cohorts", icon: "cohorts" },
   { label: "Campuses", href: "/admin/campuses", icon: "campuses" },
   { label: "Roles", href: "/admin/roles", icon: "roles" },
+  { label: "User Management", href: "/admin/users", icon: "roles" },
+  { label: "Alumni", href: "/admin/alumni", icon: "students" },
   { label: "Email Setup", href: "/admin/email-settings", icon: "email" },
   { label: "Notifications", href: "/notifications", icon: "notifications" },
   { label: "Exams", href: "/teacher", icon: "exams" },

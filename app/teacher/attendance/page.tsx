@@ -77,15 +77,6 @@ const getAssignmentId = (
 const getCellKey = (date: string, enrollmentId: string) =>
   `${date}:${enrollmentId}`;
 
-const getMonthDates = (year: number, month: number) => {
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-  return Array.from({ length: daysInMonth }, (_, index) => {
-    const day = String(index + 1).padStart(2, "0");
-    return `${year}-${String(month + 1).padStart(2, "0")}-${day}`;
-  });
-};
-
 export default function TeacherAttendancePage() {
   const { user } = useAuth();
   const { notify } = useNotifications();
@@ -123,41 +114,32 @@ export default function TeacherAttendancePage() {
   const [editingRemarkCell, setEditingRemarkCell] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
 
-  const monthDates = useMemo(
-    () => getMonthDates(selectedYear, selectedMonth),
-    [selectedMonth, selectedYear],
-  );
-  const visibleDates = useMemo(
-    () => monthDates.filter((date) => {
+  const visibleDates = useMemo(() => {
+    const selected = new Date(`${selectedDate}T12:00:00`);
+    if (Number.isNaN(selected.getTime())) return [];
+    return [2, 1, 0].map((offset) => {
+      const day = new Date(selected);
+      day.setDate(selected.getDate() - offset);
+      const iso = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;
+      return iso;
+    }).filter((date) => {
       if (includeWeekends) return true;
-      const day = new Date(`${date}T12:00:00`).getDay();
-      return day !== 0 && day !== 6;
-    }),
-    [includeWeekends, monthDates],
-  );
+      const weekday = new Date(`${date}T12:00:00`).getDay();
+      return weekday !== 0 && weekday !== 6;
+    });
+  }, [includeWeekends, selectedDate]);
   const todayIso = new Date().toISOString().slice(0, 10);
   const monthLabel = new Intl.DateTimeFormat("en", {
     month: "long",
     year: "numeric",
   }).format(new Date(selectedYear, selectedMonth, 1));
-  const activeDate = visibleDates.includes(selectedDate)
-    ? selectedDate
-    : visibleDates.find((date) => date <= todayIso) ?? visibleDates[0] ?? "";
+  const activeDate = selectedDate;
 
   useEffect(() => {
-    if (!matrixScrollRef.current || !monthDates.includes(todayIso)) return;
-
-    requestAnimationFrame(() => {
-      const container = matrixScrollRef.current;
-      const target = container?.querySelector<HTMLElement>(
-        `[data-date="${todayIso}"]`,
-      );
-
-      if (container && target) {
-        container.scrollLeft = Math.max(0, target.offsetLeft - 176);
-      }
-    });
-  }, [monthDates, todayIso]);
+    const sync = () => setFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener("fullscreenchange", sync);
+    return () => document.removeEventListener("fullscreenchange", sync);
+  }, []);
 
   useEffect(() => {
     const loadData = async () => {
@@ -451,7 +433,7 @@ export default function TeacherAttendancePage() {
             className="space-y-2.5"
             onSubmit={submit}
           >
-            <div className="flex flex-wrap items-end gap-3">
+            <div className="flex flex-nowrap items-end gap-3 overflow-x-auto">
               <Select
                 label="Course and section"
                 value={assignmentId}
@@ -477,7 +459,13 @@ export default function TeacherAttendancePage() {
               <Select
                 label="Month"
                 value={selectedMonth}
-                onChange={(event) => setSelectedMonth(Number(event.target.value))}
+                onChange={(event) => {
+                  const month = Number(event.target.value);
+                  setSelectedMonth(month);
+                  const day = new Date(`${selectedDate}T12:00:00`);
+                  const next = new Date(selectedYear, month, Math.min(day.getDate() || 1, new Date(selectedYear, month + 1, 0).getDate()));
+                  setSelectedDate(`${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, "0")}-${String(next.getDate()).padStart(2, "0")}`);
+                }}
                 disabled={loadingAttendance || submitting}
               >
                 {Array.from({ length: 12 }, (_, month) => (
@@ -490,7 +478,13 @@ export default function TeacherAttendancePage() {
               <Select
                 label="Year"
                 value={selectedYear}
-                onChange={(event) => setSelectedYear(Number(event.target.value))}
+                onChange={(event) => {
+                  const year = Number(event.target.value);
+                  setSelectedYear(year);
+                  const day = new Date(`${selectedDate}T12:00:00`);
+                  const next = new Date(year, selectedMonth, Math.min(day.getDate() || 1, new Date(year, selectedMonth + 1, 0).getDate()));
+                  setSelectedDate(`${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, "0")}-${String(next.getDate()).padStart(2, "0")}`);
+                }}
                 disabled={loadingAttendance || submitting}
               >
                 {Array.from({ length: 5 }, (_, index) => {
@@ -498,19 +492,21 @@ export default function TeacherAttendancePage() {
                   return <option key={year} value={year}>{year}</option>;
                 })}
               </Select>
-              <div className="w-48">
-                <Select
-                  label="Active date"
-                  value={activeDate}
-                  onChange={(event) => setSelectedDate(event.target.value)}
-                  disabled={loadingAttendance || submitting || visibleDates.length === 0}
-                >
-                  {visibleDates.map((date) => {
-                    const day = new Date(`${date}T12:00:00`);
-                    return <option key={date} value={date}>{day.toLocaleDateString("en", { weekday: "short", month: "short", day: "numeric" })}</option>;
-                  })}
-                </Select>
-              </div>
+              <Input
+                label="Active date"
+                type="date"
+                value={selectedDate}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  setSelectedDate(value);
+                  const day = new Date(`${value}T12:00:00`);
+                  if (!Number.isNaN(day.getTime())) {
+                    setSelectedMonth(day.getMonth());
+                    setSelectedYear(day.getFullYear());
+                  }
+                }}
+                disabled={loadingAttendance || submitting}
+              />
               <label className="flex min-h-10 items-center gap-2 pb-2 text-sm theme-text-soft">
                 <input
                   type="checkbox"
@@ -544,7 +540,7 @@ export default function TeacherAttendancePage() {
               </div>
               <span className="flex items-center gap-3 theme-text-muted">
                 {dirtyCells.size} unsaved change{dirtyCells.size === 1 ? "" : "s"}
-                <button type="button" className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border)] bg-white" title={fullscreen ? "Exit full screen" : "Full screen"} aria-label={fullscreen ? "Exit full screen" : "Full screen"} onClick={() => setFullscreen((current) => !current)}>{fullscreen ? "✕" : "⛶"}</button>
+                <button type="button" className="rounded-md border border-[var(--border)] bg-white px-2 py-1 text-sm theme-text" onClick={() => void (document.fullscreenElement ? document.exitFullscreen() : matrixScrollRef.current?.requestFullscreen())}>{fullscreen ? "Close full screen" : "Full screen"}</button>
               </span>
             </div>
 
@@ -554,75 +550,29 @@ export default function TeacherAttendancePage() {
                 for this section.
               </p>
             ) : (
-              <div ref={matrixScrollRef} className={fullscreen ? "fixed inset-0 z-50 overflow-auto bg-white p-4" : "isolate max-h-screen min-w-0 overflow-auto rounded-lg border border-black/10"}>
-                <table className="min-w-max border-separate border-spacing-0 text-left text-xs">
-                  <thead className="border-b border-black/10">
-                    <tr>
-                      <th scope="col" className="sticky left-0 top-0 z-40 w-36 min-w-36 max-w-36 border-b border-r border-black/10 theme-bg-surface px-2.5 py-1 text-left text-xs uppercase tracking-wide theme-text-muted shadow-lg">
-                        Students
-                      </th>
-                      {visibleDates.map((date) => {
-                        const day = new Date(`${date}T12:00:00`);
-                        const isToday = date === todayIso;
-                        const isFuture = date > todayIso;
-                        return (
-                          <th
-                            key={date}
-                            data-date={date}
-                            className={`sticky top-0 z-30 min-w-16 border-b border-l border-black/10 theme-bg-surface px-1 py-0.5 text-center ${isToday ? "theme-bg-primary-soft" : ""} ${isFuture || date !== activeDate ? "opacity-40" : ""}`}
-                          >
-                            <span className="block font-semibold theme-text">{day.getDate()}</span>
-                            <span className="block text-[10px] uppercase tracking-wide theme-text-muted">
-                              {new Intl.DateTimeFormat("en", { weekday: "short" }).format(day)}
-                            </span>
-                          </th>
-                        );
-                      })}
-                    </tr>
-                  </thead>
-
-                  <tbody>
-                    {sectionStudents.map((student) => {
-                      const id = getId(student);
-
-                      return (
-                        <tr
-                          key={id}
-                          className="border-b border-black/5"
-                        >
-                          <td
-                            scope="row"
-                            className="sticky left-0 z-20 w-36 min-w-36 max-w-36 border-b border-r border-black/5 theme-bg-surface px-2.5 py-0.5 shadow-lg"
-                          >
-                            <span className="block truncate font-medium theme-text" title={getName(student)}>
-                              {getName(student)}
-                            </span>
-                          </td>
+              <div ref={matrixScrollRef} className={fullscreen ? "overflow-auto bg-white p-4" : "isolate min-w-0 overflow-auto rounded-lg border border-black/10 p-2"}>
+                {fullscreen ? <div className="mb-3 flex justify-end"><button type="button" className="rounded-md border border-[var(--border)] bg-white px-3 py-1.5 text-sm" onClick={() => void document.exitFullscreen()}>Close full screen</button></div> : null}
+                <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                  {sectionStudents.map((student) => {
+                    const id = getId(student);
+                    return (
+                      <div key={id} className="rounded-md border border-black/10 p-2">
+                        <p className="mb-2 truncate text-sm font-medium theme-text" title={getName(student)}>{getName(student)}</p>
+                        <div className="flex gap-2">
                           {visibleDates.map((date) => {
                             const key = getCellKey(date, id);
                             const isFuture = date > todayIso;
                             const isActiveDate = date === activeDate;
+                            const day = new Date(`${date}T12:00:00`);
                             return (
-                              <td
-                                key={key}
-                                tabIndex={isFuture || !isActiveDate ? -1 : 0}
-                                onDoubleClick={() => {
-                                  if (!isFuture && isActiveDate) setEditingRemarkCell(key);
-                                }}
-                                onKeyDown={(event) => {
-                                  if ((event.key === "Enter" || event.key === " ") && !isFuture && isActiveDate) {
-                                    event.preventDefault();
-                                    setEditingRemarkCell(key);
-                                  }
-                                }}
-                                title="Double-click or press Enter to edit remark"
-                                className={`min-w-16 border-b border-l border-black/10 px-0.5 py-0.5 align-top ${date === todayIso ? "theme-bg-primary-tint" : ""} ${!isActiveDate ? "theme-bg-page-muted" : ""}`}
-                              >
+                              <div key={key} className="min-w-0 flex-1" onDoubleClick={() => { if (!isFuture && isActiveDate) setEditingRemarkCell(key); }}>
+                                <p className="mb-1 text-center text-[10px] theme-text-muted">{day.getDate()} {new Intl.DateTimeFormat("en", { weekday: "short" }).format(day)}</p>
                                 <Select
+                                  fullWidth
                                   aria-label={`${getName(student)} status for ${date}`}
                                   value={statusByCell[key] ?? ""}
                                   disabled={loadingAttendance || submitting || isFuture || !isActiveDate}
-                                  className="w-14 rounded px-0.5 py-0.5 text-xs"
+                                  className="w-full rounded px-0.5 py-0.5 text-xs"
                                   onChange={(event) => {
                                     const value = event.target.value as AttendanceStatus;
                                     setStatusByCell((current) => ({ ...current, [key]: value }));
@@ -638,14 +588,8 @@ export default function TeacherAttendancePage() {
                                     autoFocus
                                     value={remarksByCell[key] ?? ""}
                                     disabled={loadingAttendance || submitting || isFuture || !isActiveDate}
-                                    className="mt-1 w-28 rounded-md px-1.5 py-1 text-xs"
+                                    className="mt-1 rounded-md px-1.5 py-1 text-xs"
                                     onBlur={() => setEditingRemarkCell(null)}
-                                    onKeyDown={(event) => {
-                                      if (event.key === "Enter" || event.key === "Escape") {
-                                        event.preventDefault();
-                                        setEditingRemarkCell(null);
-                                      }
-                                    }}
                                     onChange={(event) => {
                                       setRemarksByCell((current) => ({ ...current, [key]: event.target.value }));
                                       setDirtyCells((current) => new Set(current).add(key));
@@ -653,18 +597,17 @@ export default function TeacherAttendancePage() {
                                     placeholder="Remark"
                                   />
                                 ) : remarksByCell[key] ? (
-                                  <span className="mt-0.5 block w-14 truncate px-0.5 text-[10px] theme-text-muted" title={remarksByCell[key]}>
-                                    {remarksByCell[key]}
-                                  </span>
+                                  <span className="mt-0.5 block truncate text-[10px] theme-text-muted">{remarksByCell[key]}</span>
                                 ) : null}
-                              </td>
+                              </div>
                             );
                           })}
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
               </div>
             )}
 

@@ -58,6 +58,9 @@ export default function NewExamPage() {
   const [examTypes, setExamTypes] = useState<ExamType[]>([]);
   const [sectionIds, setSectionIds] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
+  const [teachers, setTeachers] = useState<{ id: string; name: string }[]>([]);
+  const [chosenTeacherId, setChosenTeacherId] = useState("");
+  const isHod = Boolean(user?.Roles?.includes("HOD"));
 
   useEffect(() => {
     const loadData = async () => {
@@ -66,13 +69,22 @@ export default function NewExamPage() {
       try {
         // Step 1: Get all teachers and find current teacher
         const teachers = await listTeachers();
+        setTeachers(teachers.map((teacher) => ({
+          id: String(teacher.Id ?? teacher.id ?? teacher.teacher_id ?? ""),
+          name: teacher.Fullname ?? teacher.FullName ?? teacher.fullname ?? teacher.Email ?? teacher.email ?? "Teacher",
+        })).filter((teacher) => teacher.id));
 
-        const teacherId = getTeacherEntityId(
+        const teacherId = isHod ? chosenTeacherId : getTeacherEntityId(
           teachers,
           user
         );
 
         if (!teacherId) {
+          if (isHod) {
+            const typeData = await listExamTypes();
+            setExamTypes(typeData.filter((examType) => (examType.IsActive ?? examType.isActive) !== false));
+            return;
+          }
           notify(
             "error",
             "Teacher profile unavailable",
@@ -125,7 +137,7 @@ export default function NewExamPage() {
     };
 
     void loadData();
-  }, [notify, user]);
+  }, [chosenTeacherId, isHod, notify, user]);
 
   const selectedAssignment = assignments.find(
     (assignment) =>
@@ -223,6 +235,7 @@ export default function NewExamPage() {
               />
 
               <Select
+  fullWidth
   label="Exam type"
   value={form.ExamTypeId}
   onChange={(event) =>
@@ -269,6 +282,13 @@ export default function NewExamPage() {
                 }
               />
 
+              {isHod ? (
+                <Select label="Teacher" fullWidth value={chosenTeacherId} onChange={(event) => { setChosenTeacherId(event.target.value); setSectionIds([]); }}>
+                  <option value="">Select teacher</option>
+                  {teachers.map((teacher) => <option key={teacher.id} value={teacher.id}>{teacher.name}</option>)}
+                </Select>
+              ) : null}
+
               {fromAssignmentCard ? (
                 <div className="rounded-lg border border-black/10 theme-bg-page px-3 py-2.5 text-sm theme-text">
                   <span className="mb-1 block theme-text-muted">
@@ -279,20 +299,29 @@ export default function NewExamPage() {
                 </div>
               ) : (
                 <fieldset className="space-y-1">
-                  <legend className="text-sm theme-text-muted">Sections</legend>
-                  {assignments.map((assignment) => {
-                    const id = assignmentId(assignment);
-                    return (
-                      <label key={id} className="flex items-center gap-2 text-sm theme-text">
-                        <input
-                          type="checkbox"
-                          checked={sectionIds.includes(id)}
-                          onChange={() => setSectionIds((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id])}
-                        />
-                        {assignmentLabel(assignment)}
-                      </label>
-                    );
-                  })}
+                  <legend className="text-sm theme-text-muted">Courses and sections</legend>
+                  {Object.entries(assignments.reduce<Record<string, typeof assignments>>((groups, assignment) => {
+                    const course = assignment.Course?.CourseName ?? assignment.Course?.courseName ?? "Course";
+                    groups[course] = [...(groups[course] ?? []), assignment];
+                    return groups;
+                  }, {})).map(([course, rows]) => (
+                    <div key={course} className="mb-2">
+                      <p className="text-xs font-medium theme-text-muted">{course}</p>
+                      {rows.map((assignment) => {
+                        const id = assignmentId(assignment);
+                        return (
+                          <label key={id} className="flex items-center gap-2 text-sm theme-text">
+                            <input
+                              type="checkbox"
+                              checked={sectionIds.includes(id)}
+                              onChange={() => setSectionIds((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id])}
+                            />
+                            {assignmentLabel(assignment)}
+                          </label>
+                        );
+                      })}
+                    </div>
+                  ))}
                 </fieldset>
               )}
 

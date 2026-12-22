@@ -20,7 +20,7 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   const role = (user?.Roles?.[0] ?? "Student") as Role;
-  const more = [...secondaryNavFor(role), { label: "Change password", href: "/account/change-password", icon: "roles" as const }];
+  const more = secondaryNavFor(role);
 
   const handleLogout = async () => {
     try {
@@ -53,7 +53,7 @@ export function Header() {
 
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <NotificationBell />
-          <div className="hidden items-center gap-2 sm:flex">
+          <Link href="/account/profile" className="flex items-center gap-2">
             <span className="flex h-6 w-6 items-center justify-center rounded-full theme-bg-primary text-[10px] font-semibold theme-text-on-primary">
               {getInitials(user?.FullName ?? user?.Email ?? "U")}
             </span>
@@ -61,9 +61,6 @@ export function Header() {
               <span className="block text-xs font-medium leading-tight theme-text">{user?.FullName ?? "User"}</span>
               <span className="block text-[10px] leading-tight theme-text-muted">{user?.Roles?.[0] ?? "User"}</span>
             </span>
-          </div>
-          <Link href="/account/change-password" className="hidden px-2 py-1 text-sm theme-text-soft hover:theme-text lg:block">
-            Change password
           </Link>
           <button type="button" onClick={handleLogout} className="px-2 py-1 text-sm theme-text-soft hover:theme-text">
             Logout

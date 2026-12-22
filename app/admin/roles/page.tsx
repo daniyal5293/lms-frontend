@@ -12,7 +12,7 @@ import { createRole, getRoles } from "@/src/lib/api/roles.api";
 import { apiFetch, ApiError } from "@/src/lib/api/client";
 import { invalidateQuery, queryKeys, useCachedQuery } from "@/src/lib/queryCache";
 
-const SCREENS = ["Dashboard", "Teachers", "Students", "Courses", "Sections", "Fee Management", "Departments", "Cohorts", "Campuses", "Roles", "Email Setup", "Notifications", "Exams", "Attendance", "Teacher Mapping", "Exam types", "Alumni"];
+const SCREENS = ["Dashboard", "Teachers", "Students", "Courses", "Sections", "Fee Management", "Departments", "Cohorts", "Campuses", "Roles", "User Management", "Email Setup", "Notifications", "Exams", "Attendance", "Teacher Mapping", "Exam types", "Alumni"];
 const LOCKED = new Set(["Admin", "HOD", "Teacher", "Student"]);
 const LEVELS = ["Read", "Create", "Update", "Delete", "All"] as const;
 

@@ -232,13 +232,13 @@ function SendTab({ onSent }: { onSent: () => void }) {
     <Card>
       <form className="space-y-3" onSubmit={submit} noValidate>
         <div className="grid gap-2.5 md:grid-cols-3">
-          <Select label="Send to" value={audience} onChange={(event) => changeAudience(event.target.value as NotificationAudience)}>
+          <Select fullWidth label="Send to" value={audience} onChange={(event) => changeAudience(event.target.value as NotificationAudience)}>
             {targets.audiences.map((item) => <option key={item.audience} value={item.audience}>{item.audience}</option>)}
           </Select>
-          <Select label="Who" value={scope} onChange={(event) => { setScope(event.target.value as NotificationScope); setRecipientIds([]); }}>
+          <Select fullWidth label="Who" value={scope} onChange={(event) => { setScope(event.target.value as NotificationScope); setRecipientIds([]); }}>
             {audience ? scopes.map((item) => <option key={item} value={item}>{scopeLabel(audience, item, targets)}</option>) : null}
           </Select>
-          <Select label="Priority" value={priority} onChange={(event) => setPriority(event.target.value as NotificationPriority)}>
+          <Select fullWidth label="Priority" value={priority} onChange={(event) => setPriority(event.target.value as NotificationPriority)}>
             <option value="Normal">Normal</option>
             <option value="Important">Important</option>
             <option value="Urgent">Urgent</option>
@@ -246,7 +246,7 @@ function SendTab({ onSent }: { onSent: () => void }) {
         </div>
 
         {needsSection ? (
-          <Select label="Section" value={sectionId} onChange={(event) => { setSectionId(event.target.value); setRecipientIds([]); }}>
+          <Select fullWidth label="Section" value={sectionId} onChange={(event) => { setSectionId(event.target.value); setRecipientIds([]); }}>
             <option value="">Select a section</option>
             <GroupedOptions items={targets.sections} groupOf={sectionClass} valueOf={(option) => option.id} labelOf={sectionLabel} />
           </Select>

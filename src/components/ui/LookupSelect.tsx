@@ -35,7 +35,7 @@ export function LookupSelect({
   const options = items.filter((item) => item.isActive || item.id === value);
 
   return (
-    <Select label={label} value={value} onBlur={onBlur} onChange={(event) => onChange(event.target.value)} error={error ?? (loadError || undefined)}>
+    <Select fullWidth label={label} value={value} onBlur={onBlur} onChange={(event) => onChange(event.target.value)} error={error ?? (loadError || undefined)}>
       <option value="">{items.length === 0 && !loadError ? "Loading..." : `Select a ${label.toLowerCase()}`}</option>
       {options.map((item) => (
         <option key={item.id} value={item.id}>

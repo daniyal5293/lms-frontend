@@ -67,7 +67,7 @@ export default function NewTeacherPage() {
     setSubmitting(true);
 
     try {
-      await createTeacher({
+      const created = await createTeacher({
         email: form.email.trim(),
         fullName: form.fullName.trim(),
         cnic: form.cnic.trim(),
@@ -82,7 +82,8 @@ export default function NewTeacherPage() {
         address: form.address.trim(),
         salary: Number(form.salary),
       });
-      notify("success", "Teacher created", "The teacher was added successfully.");
+      const emailed = created.emailSent ?? created.EmailSent;
+      notify(emailed === false ? "error" : "success", "Teacher created", emailed === false ? "The account was created, but the set-password email could not be sent." : "A link to set the password was emailed.");
       invalidateQuery(queryKeys.teachers);
       router.push("/admin/teachers");
     } catch (error) {

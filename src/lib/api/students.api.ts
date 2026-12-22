@@ -73,7 +73,7 @@ export type CreateStudentPayload = {
 };
 
 export async function createStudent(payload: CreateStudentPayload) {
-  return apiFetch<Student>("/api/student", {
+  return apiFetch<{ emailSent?: boolean }>("/api/student", {
     method: "POST",
     body: JSON.stringify(payload),
   });
@@ -118,6 +118,14 @@ export async function deleteStudent(id: string) {
 
 export async function moveClassUp() {
   return apiFetch<{ moved: string[]; alumni: string[]; skipped: string[] }>("/api/student/move-class-up", { method: "POST" });
+}
+
+export async function promoteStudent(id: string, sectionId: string) {
+  return apiFetch<void>(`/api/student/${id}/promote`, { method: "POST", body: JSON.stringify({ sectionId }) });
+}
+
+export async function resetStudentPassword(id: string) {
+  return apiFetch<{ emailSent: boolean; message: string }>(`/api/student/${id}/reset-password`, { method: "POST" });
 }
 
 export async function listAlumni() {

@@ -26,7 +26,7 @@ function normalizeTeacher(teacher: Teacher): Teacher {
 }
 
 export async function createTeacher(payload: Record<string, unknown>) {
-  return apiFetch<Teacher>("/api/admin/teachers", {
+  return apiFetch<{ emailSent?: boolean; EmailSent?: boolean }>("/api/admin/teachers", {
     method: "POST",
     body: JSON.stringify(payload),
   });
@@ -55,6 +55,10 @@ export async function deleteTeacher(id: string) {
 
 export async function restoreTeacher(id: string) {
   return apiFetch<void>(`/api/admin/teachers/restore/${id}`, { method: "POST" });
+}
+
+export async function resetTeacherPassword(id: string) {
+  return apiFetch<{ emailSent: boolean; message: string }>(`/api/admin/teachers/reset-password/${id}`, { method: "POST" });
 }
 
 export async function promoteTeacher(id: string) {

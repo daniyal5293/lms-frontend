@@ -16,6 +16,7 @@ const paths = {
   delete: "M5 7h14M9 7V5h6v2M8 7l1 13h6l1-13",
   activate: "M5 12.5 9.2 17 19 7",
   deactivate: "M6 12h12",
+  reset: "M12 4a8 8 0 1 0 7.5 5M20 4v5h-5",
 };
 
 export function IconAction({

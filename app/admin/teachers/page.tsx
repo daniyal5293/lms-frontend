@@ -18,6 +18,8 @@ import { formatDate, shortProgramName } from "@/src/lib/utils";
 import { invalidateQuery, queryKeys, useCachedQuery } from "@/src/lib/queryCache";
 import { TableSkeleton } from "@/src/components/ui/Skeleton";
 import { IconAction, IconActions } from "@/src/components/ui/IconAction";
+import { PersonAvatar } from "@/src/components/ui/PersonAvatar";
+import { resetTeacherPassword } from "@/src/lib/api/teachers.api";
 import { AccessGate } from "@/src/components/layout/ScreenAccess";
 
 const teacherName = (teacher: Teacher) => teacher.Fullname ?? teacher.FullName ?? teacher.fullname ?? "Unknown";
@@ -178,6 +180,7 @@ export default function AdminTeachersPage() {
                   <tr key={teacher.Id ?? teacher.id ?? teacher.teacher_id ?? `${teacher.Email}-${teacher.Fullname ?? teacher.FullName ?? teacher.fullname}`} className={isHod(teacher) ? "border-b border-black/5 bg-[var(--primary-soft)]" : "border-b border-black/5"}>
                     <td data-label="Name" className="px-2.5 py-1.5">
                       <div className="flex flex-wrap items-center gap-2">
+                        <PersonAvatar name={teacherName(teacher)} photoUrl={teacher.PhotoUrl ?? teacher.photoUrl} />
                         <span className="font-medium">{teacherName(teacher)}</span>
                         {isHod(teacher) ? <Badge tone="primary">HOD</Badge> : null}
                       </div>
@@ -210,6 +213,7 @@ export default function AdminTeachersPage() {
                       <IconActions>
                         <IconAction label="View" icon="view" onClick={() => router.push(`/admin/teachers/${teacher.Id ?? teacher.id ?? teacher.teacher_id}`)} />
                         <IconAction label="Edit" icon="edit" onClick={() => router.push(`/admin/teachers/${teacher.Id ?? teacher.id ?? teacher.teacher_id}/edit`)} />
+                        <IconAction label="Reset password" icon="reset" onClick={() => void resetTeacherPassword(String(teacher.Id ?? teacher.id ?? teacher.teacher_id)).then((result) => notify(result.emailSent ? "success" : "error", "Reset password", result.message)).catch((error) => notify("error", "Reset password", error instanceof ApiError ? error.message : "Unable to send the email."))} />
                         <IconAction label="Delete" icon="delete" tone="danger" onClick={() => handleDelete(teacher)} />
                         {!(teacher.Active ?? teacher.IsActive ?? teacher.isActive) && !isHod(teacher) ? (
                           <IconAction label="Restore" icon="activate" onClick={() => handleRestore(teacher)} />
