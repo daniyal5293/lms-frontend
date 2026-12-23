@@ -11,6 +11,7 @@ import { Input } from "@/src/components/ui/Input";
 import { PageHeader } from "@/src/components/ui/PageHeader";
 import { Select } from "@/src/components/ui/Select";
 import { GroupedOptions } from "@/src/components/ui/GroupedOptions";
+import { NoSectionAssigned } from "@/src/components/teacher/NoSectionAssigned";
 import { ApiError } from "@/src/lib/api/client";
 import {
   markBulkAttendance,
@@ -105,6 +106,7 @@ export default function TeacherAttendancePage() {
   const [dirtyCells, setDirtyCells] = useState<Set<string>>(new Set());
 
   const [loading, setLoading] = useState(true);
+  const [noSection, setNoSection] = useState(false);
   const [loadingAttendance, setLoadingAttendance] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
@@ -177,6 +179,7 @@ export default function TeacherAttendancePage() {
         );
 
         setAssignments(assignmentData);
+        setNoSection(assignmentData.length === 0);
 
         const queryAssignmentId =
           new URLSearchParams(
@@ -428,6 +431,7 @@ export default function TeacherAttendancePage() {
           description="Record, review, and update attendance by course, section, and date."
         />
 
+        {noSection && !loading ? <NoSectionAssigned /> : (
         <Card className="rounded-lg p-3 sm:p-3">
           <form
             className="space-y-2.5"
@@ -550,23 +554,36 @@ export default function TeacherAttendancePage() {
                 for this section.
               </p>
             ) : (
-              <div ref={matrixScrollRef} className={fullscreen ? "overflow-auto bg-white p-4" : "isolate min-w-0 overflow-auto rounded-lg border border-black/10 p-2"}>
+              <div ref={matrixScrollRef} className={fullscreen ? "overflow-auto bg-white p-4" : "isolate min-w-0 overflow-auto rounded-lg border border-black/10"}>
                 {fullscreen ? <div className="mb-3 flex justify-end"><button type="button" className="rounded-md border border-[var(--border)] bg-white px-3 py-1.5 text-sm" onClick={() => void document.exitFullscreen()}>Close full screen</button></div> : null}
-                <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-                  {sectionStudents.map((student) => {
-                    const id = getId(student);
-                    return (
-                      <div key={id} className="rounded-md border border-black/10 p-2">
-                        <p className="mb-2 truncate text-sm font-medium theme-text" title={getName(student)}>{getName(student)}</p>
-                        <div className="flex gap-2">
+                <table className="w-full border-collapse text-left text-sm">
+                  <thead className="sticky top-0 bg-white">
+                    <tr className="border-b border-black/15 text-xs theme-text-muted">
+                      <th className="w-12 border-r border-black/10 px-2 py-1.5 font-medium">No.</th>
+                      <th className="border-r border-black/10 px-2 py-1.5 font-medium">Student</th>
+                      {visibleDates.map((date) => {
+                        const day = new Date(`${date}T12:00:00`);
+                        return (
+                          <th key={date} className="w-28 border-r border-black/10 px-2 py-1.5 text-center font-medium last:border-r-0">
+                            {day.getDate()} {new Intl.DateTimeFormat("en", { weekday: "short" }).format(day)}
+                          </th>
+                        );
+                      })}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {sectionStudents.map((student, index) => {
+                      const id = getId(student);
+                      return (
+                        <tr key={id} className="border-b border-black/10">
+                          <td className="border-r border-black/10 px-2 py-1 text-xs theme-text-muted">{index + 1}</td>
+                          <td className="border-r border-black/10 px-2 py-1 font-medium theme-text">{getName(student)}</td>
                           {visibleDates.map((date) => {
                             const key = getCellKey(date, id);
                             const isFuture = date > todayIso;
                             const isActiveDate = date === activeDate;
-                            const day = new Date(`${date}T12:00:00`);
                             return (
-                              <div key={key} className="min-w-0 flex-1" onDoubleClick={() => { if (!isFuture && isActiveDate) setEditingRemarkCell(key); }}>
-                                <p className="mb-1 text-center text-[10px] theme-text-muted">{day.getDate()} {new Intl.DateTimeFormat("en", { weekday: "short" }).format(day)}</p>
+                              <td key={key} className="border-r border-black/10 px-1 py-1 last:border-r-0" onDoubleClick={() => { if (!isFuture && isActiveDate) setEditingRemarkCell(key); }}>
                                 <Select
                                   fullWidth
                                   aria-label={`${getName(student)} status for ${date}`}
@@ -599,20 +616,20 @@ export default function TeacherAttendancePage() {
                                 ) : remarksByCell[key] ? (
                                   <span className="mt-0.5 block truncate text-[10px] theme-text-muted">{remarksByCell[key]}</span>
                                 ) : null}
-                              </div>
+                              </td>
                             );
                           })}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
             )}
 
           </form>
         </Card>
+        )}
       </AppShell>
     </ProtectedRoute>
   );

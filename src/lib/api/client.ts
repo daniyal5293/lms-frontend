@@ -67,9 +67,20 @@ function shortStatusMessage(status: number) {
   return "The request could not be completed.";
 }
 
+function payloadMessage(payload: unknown) {
+  if (typeof payload === "string" && payload.trim()) return payload.trim();
+  if (Array.isArray(payload)) {
+    const first = payload.find((item) => typeof item === "string" && item.trim());
+    return typeof first === "string" ? first.trim() : "";
+  }
+  if (!payload || typeof payload !== "object") return "";
+  const details = payload as ApiErrorData;
+  return (details.Message ?? details.message ?? "").trim();
+}
+
 function normalizeError(status: number, payload: unknown, fallback: string) {
-  const details = (payload && typeof payload === "object" ? payload : {}) as ApiErrorData;
-  const ownMessage = details.Message ?? details.message;
+  const details = (payload && typeof payload === "object" && !Array.isArray(payload) ? payload : {}) as ApiErrorData;
+  const ownMessage = payloadMessage(payload);
   const message = ownMessage && !ownMessage.includes("traceId") ? ownMessage : fallback || shortStatusMessage(status);
 
   return new ApiError(message, status, details);

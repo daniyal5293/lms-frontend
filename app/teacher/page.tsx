@@ -19,6 +19,7 @@ import {
   type Exam,
   type ExamType,
 } from "@/src/lib/api/exams.api";
+import { NoSectionAssigned } from "@/src/components/teacher/NoSectionAssigned";
 import { ApiError } from "@/src/lib/api/client";
 import { listTeachers } from "@/src/lib/api/teachers.api";
 import { listTeacherSectionCoursesByTeacherId } from "@/src/lib/api/teacher-section-course.api";
@@ -116,6 +117,7 @@ export default function TeacherExamsPage() {
   const [examTypes, setExamTypes] = useState<ExamType[]>([]);
   const [uploadedExamIds, setUploadedExamIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
+  const [noSection, setNoSection] = useState(false);
   const [activeSectionId, setActiveSectionId] = useState("");
   const [selectedAssignmentId, setSelectedAssignmentId] = useState("");
 
@@ -161,6 +163,7 @@ export default function TeacherExamsPage() {
       ]);
 
       setAssignments(sortAssignments(assignmentData));
+      setNoSection(assignmentData.length === 0);
       setExams(examData);
       setExamTypes(examTypeData);
       setUploadedExamIds(new Set(
@@ -170,10 +173,9 @@ export default function TeacherExamsPage() {
           .filter((examId): examId is string => Boolean(examId)),
       ));
 
-      const firstSectionId = normalizedId(sectionId(assignmentData[0]));
-
-      setActiveSectionId(firstSectionId);
-      setSelectedAssignmentId(assignmentId(assignmentData[0]));
+      const firstAssignment = assignmentData[0];
+      setActiveSectionId(firstAssignment ? normalizedId(sectionId(firstAssignment)) : "");
+      setSelectedAssignmentId(firstAssignment ? assignmentId(firstAssignment) : "");
     } catch (error) {
       console.error("Teacher exams load error:", error);
 
@@ -190,6 +192,7 @@ export default function TeacherExamsPage() {
         message
       );
 
+      setNoSection(false);
       setAssignments([]);
       setExams([]);
       setExamTypes([]);
@@ -380,6 +383,7 @@ export default function TeacherExamsPage() {
           description="Manage your assigned courses, sections, and exams."
         />
 
+        {noSection && !loading ? <NoSectionAssigned /> : (
         <Card>
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -570,6 +574,7 @@ export default function TeacherExamsPage() {
             </>
           )}
         </Card>
+        )}
       </AppShell>
     </ProtectedRoute>
   );

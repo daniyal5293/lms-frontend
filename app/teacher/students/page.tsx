@@ -11,6 +11,7 @@ import { Input } from "@/src/components/ui/Input";
 import { PageHeader } from "@/src/components/ui/PageHeader";
 import { Select } from "@/src/components/ui/Select";
 import { GroupedOptions } from "@/src/components/ui/GroupedOptions";
+import { NoSectionAssigned } from "@/src/components/teacher/NoSectionAssigned";
 import { ApiError } from "@/src/lib/api/client";
 import { listStudentDetailsBySectionId, type SectionStudent } from "@/src/lib/api/exams.api";
 import { listTeacherSectionCoursesByTeacherId } from "@/src/lib/api/teacher-section-course.api";
@@ -36,6 +37,7 @@ export default function TeacherStudentsPage() {
   const [selectedSection, setSelectedSection] = useState("");
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
+  const [noSection, setNoSection] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -49,6 +51,7 @@ export default function TeacherStudentsPage() {
         const assignmentData = await listTeacherSectionCoursesByTeacherId(teacherId);
         const sorted = sortAssignments(assignmentData);
         setAssignments(sorted);
+        setNoSection(sorted.length === 0);
         setSelectedSection(sectionId(sorted[0]) || "");
       } catch (error) {
         notify("error", "Students unavailable", error instanceof ApiError ? error.message : "Unable to load your students.");
@@ -91,6 +94,7 @@ export default function TeacherStudentsPage() {
     <ProtectedRoute allowedRoles={["Teacher", "HOD"]}>
       <AppShell>
         <PageHeader title="Students" description="View the students assigned to your sections." />
+        {noSection && !loading ? <NoSectionAssigned /> : (
         <div className="space-y-3">
           <Card className="flex flex-wrap items-end gap-2.5">
             <div className="min-w-64 flex-1">
@@ -115,6 +119,7 @@ export default function TeacherStudentsPage() {
             )}
           </Card>
         </div>
+        )}
       </AppShell>
     </ProtectedRoute>
   );

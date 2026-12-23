@@ -12,6 +12,7 @@ import { Input } from "@/src/components/ui/Input";
 import { PageHeader } from "@/src/components/ui/PageHeader";
 import { Select } from "@/src/components/ui/Select";
 import { GroupedOptions } from "@/src/components/ui/GroupedOptions";
+import { NoSectionAssigned } from "@/src/components/teacher/NoSectionAssigned";
 import { ApiError } from "@/src/lib/api/client";
 import {
   createExam,
@@ -60,6 +61,7 @@ export default function NewExamPage() {
   const [submitting, setSubmitting] = useState(false);
   const [teachers, setTeachers] = useState<{ id: string; name: string }[]>([]);
   const [chosenTeacherId, setChosenTeacherId] = useState("");
+  const [assignmentsLoaded, setAssignmentsLoaded] = useState(false);
   const isHod = Boolean(user?.Roles?.includes("HOD"));
 
   useEffect(() => {
@@ -117,6 +119,7 @@ export default function NewExamPage() {
 
         const sortedAssignments = sortAssignments(ownAssignments);
         setAssignments(sortedAssignments);
+        setAssignmentsLoaded(true);
         setExamTypes(typeData.filter((examType) => (examType.IsActive ?? examType.isActive) !== false));
         const initialSection = assignmentId(selected ?? sortedAssignments[0]);
         setSectionIds(initialSection ? [initialSection] : []);
@@ -216,6 +219,7 @@ export default function NewExamPage() {
           description="Create an exam for one of your assigned courses."
         />
 
+        {!isHod && assignmentsLoaded && assignments.length === 0 ? <NoSectionAssigned /> : (
         <Card className="max-w-2xl">
           <form
             className="space-y-3"
@@ -362,6 +366,7 @@ export default function NewExamPage() {
             </div>
           </form>
         </Card>
+        )}
       </AppShell>
     </ProtectedRoute>
   );

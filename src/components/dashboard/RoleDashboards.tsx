@@ -116,6 +116,9 @@ export function HodDashboard() {
 export function TeacherDashboard() {
   const { data, error, loading } = useDashboard<TeacherData>(queryKeys.teacherDashboard, getTeacherDashboard);
   if (!data) return <DashboardState error={error} loading={loading} />;
+  if (data.sections === 0) {
+    return <Card className="text-sm theme-text">No section is assigned yet. Please contact the HOD.</Card>;
+  }
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6">
